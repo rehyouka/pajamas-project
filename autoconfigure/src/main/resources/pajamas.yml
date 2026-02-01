@@ -1,0 +1,32 @@
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+spring:
+  cache:
+    type: caffeine
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+    properties:
+      # @see org.hibernate.cfg.AvailableSettings
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        show_sql: true
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2
+      settings:
+        web-allow-others: true
+  flyway:
+    locations: classpath:flyway
+    baseline-on-migrate: true
+  transaction:
+    default-timeout: 25s

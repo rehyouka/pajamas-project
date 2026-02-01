@@ -1,0 +1,5 @@
+# bootstrap components
+org.springframework.context.ApplicationContextInitializer=\
+  io.github.rehyouka.autoconfigure.bootstrap.PajamasPropertySourceInitializer
+org.springframework.boot.SpringApplicationRunListener=\
+  io.github.rehyouka.autoconfigure.bootstrap.PajamasAppRunListener

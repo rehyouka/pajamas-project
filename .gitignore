@@ -1,0 +1,11 @@
+### IntelliJ IDEA ###
+.idea/
+target/
+
+### Visual Studio Code ###
+.vscode/
+
+### runtime ###
+logs/
+db/
+volumes/

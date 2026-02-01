@@ -1,0 +1,6 @@
+io.github.rehyouka.autoconfigure.configurations.PajamasCaptchaAutoConfiguration
+io.github.rehyouka.autoconfigure.configurations.PajamasCtxAutoConfiguration
+io.github.rehyouka.autoconfigure.configurations.PajamasJdbcAutoConfiguration
+io.github.rehyouka.autoconfigure.configurations.PajamasKVAutoConfiguration
+io.github.rehyouka.autoconfigure.configurations.PajamasMvcAutoConfiguration
+io.github.rehyouka.autoconfigure.configurations.PajamasStrTmplAutoConfiguration
