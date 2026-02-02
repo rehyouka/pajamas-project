@@ -24,7 +24,7 @@ import lombok.Data;
  * @author william
  * @since 2025/3/25
  */
-@ConfigurationProperties(prefix = "io.github.rehyouka.str-tmpl")
+@ConfigurationProperties(prefix = "io.github.rehyouka.strtmpl")
 @Data
 public class PajamasStrTmplProperties {
     private boolean enabled = true;

@@ -54,7 +54,7 @@ import lombok.RequiredArgsConstructor;
  * @author william
  * @since 2025/3/25
  */
-@ConditionalOnProperty(prefix = "io.github.rehyouka.str-tmpl", name = "enabled", havingValue = "true",
+@ConditionalOnProperty(prefix = "io.github.rehyouka.strtmpl", name = "enabled", havingValue = "true",
         matchIfMissing = true)
 @ConditionalOnClass(StringTemplate.class)
 @EnableConfigurationProperties(PajamasStrTmplProperties.class)
@@ -63,7 +63,7 @@ public class PajamasStrTmplAutoConfiguration {
     private final PajamasStrTmplProperties properties;
     private final Environment environment;
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.str-tmpl.factory", name = "enable-customizer",
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.strtmpl.factory", name = "enable-customizer",
             havingValue = "true", matchIfMissing = true)
     @Bean
     public StringTemplateFactory.Customizer pajamasStringTemplateFactoryCustomizer(ObjectProvider<EvaluationContextBuilder.Customizer> customizers,
@@ -82,7 +82,7 @@ public class PajamasStrTmplAutoConfiguration {
         };
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.str-tmpl.factory", name = "enabled", havingValue =
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.strtmpl.factory", name = "enabled", havingValue =
             "true", matchIfMissing = true)
     @ConditionalOnMissingBean
     @Bean
@@ -92,7 +92,7 @@ public class PajamasStrTmplAutoConfiguration {
         return factory;
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.str-tmpl.binding", name = "enable-advice",
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.strtmpl.binding", name = "enable-advice",
             havingValue = "true", matchIfMissing = true)
     @Order(Ordered.HIGHEST_PRECEDENCE)
     @Bean("pajamasStringBindingMethodAdvice")
@@ -100,7 +100,7 @@ public class PajamasStrTmplAutoConfiguration {
         return new StringBindingMethodAdvice(factory);
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.str-tmpl.binding", name = "enable-advisor",
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.strtmpl.binding", name = "enable-advisor",
             havingValue = "true", matchIfMissing = true)
     @ConditionalOnBean(value = Advice.class, name = "pajamasStringBindingMethodAdvice")
     @Bean

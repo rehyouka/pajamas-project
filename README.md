@@ -1,7 +1,5 @@
 # ![favicon.ico](pillow%2Fsrc%2Fmain%2Fresources%2FMETA-INF%2Fresources%2Ffavicon.ico)&nbsp;ajamas Project
 
-
-
 ###### _Coding a useless application framework in pajamas_
 
 
@@ -11,7 +9,27 @@
 [![Framework-Spring-6](https://img.shields.io/badge/Framework-Spring--6-6DB33F)](https://spring.io/projects/spring-framework)&nbsp;
 [![Registry-Nacos-2.4.3](https://img.shields.io/badge/Deployment-Kubernetes--1.32.2-4c63de)](https://github.com/alibaba/nacos/releases/tag/2.4.3)
 
+> This is a test project as well as a simple practice that can be referenced. [pajamas-project-test](https://github.com/rehyouka/pajamas-project-test)
+
 ----------
+
+### Hierarchy
+
+```
+parent                          -> The parent of other modules, which is also the child of spring-boot-starter-parent.
+├── bom                         -> It's all about the dependencies-management.
+├── autoconfigure               -> Out of box = autoconfigure + daydream module.
+├── daydream                    -> These modules can be practical or just for fun.
+│   ├── captcha                 -> A thin encapsulation for Google Kaptcha.
+│   ├── ctx                     -> Enhancements to Spring’s core capabilities, e.g. context, aop, bean, etc.
+│   ├── jdbc                    -> An embedded database and its transaction and jpa supports.
+│   ├── kv                      -> Not only redis client.
+│   ├── mvc                     -> Several efforts have been made to make webmvc easier to use.
+│   └── strtmpl                 -> Inspiration come from JDK 21 StringTemplate, based on java.text.MessageFormat.
+├── pillow                      -> The helper to coding is like a pillow to sleep, right?
+└── unpkg                       -> Something that doesn't exist in the jar package.
+    └── intellij
+```
 
 ### References
 
