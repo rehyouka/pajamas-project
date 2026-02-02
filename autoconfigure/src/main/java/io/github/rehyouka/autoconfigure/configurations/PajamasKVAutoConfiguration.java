@@ -54,7 +54,7 @@ import lombok.RequiredArgsConstructor;
  * @author william
  * @since 2025/3/20
  */
-@ConditionalOnProperty(prefix = "io.github.rehyouka.kv", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "io.github.rehyouka.kv", name = "enabled", havingValue = "true", matchIfMissing = true)
 @ConditionalOnClass(ClusterSynchronized.class)
 @AutoConfigureAfter(RedissonAutoConfiguration.class)
 @EnableConfigurationProperties(PajamasKVProperties.class)
@@ -106,8 +106,8 @@ public class PajamasKVAutoConfiguration implements ApplicationEventPublisherAwar
         String expression = properties.getAspectJExpression();
         if (StringUtils.isBlank(expression)) {
             expression = "execution (* " + this.environment.getProperty(PajamasPropertyNames.BASE_PACKAGE_APP) +
-                    "..services.*Service.*(..)) && @within(org.springframework.stereotype.Service) && @annotation(org" +
-                    ".pajamas.starter.core.service.ClusterSynchronized)";
+                    "..services.*Service.*(..)) && @within(org.springframework.stereotype.Service) && @annotation(" +
+                    "io.github.rehyouka.kv.api.ClusterSynchronized)";
         }
         return AspectJAdvisorBuilder
                 .newBuilder()
