@@ -36,7 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 public class PajamasPropertySourceInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-    private static final String PROP_SRC_NAME = "PROPERTY_SOURCE_PAJAMAS_STARTER";
+    private static final String PROP_SRC_NAME = "PROPERTY_SOURCE_PAJAMAS";
 
     @Override
     public void initialize(ConfigurableApplicationContext applicationContext) {
