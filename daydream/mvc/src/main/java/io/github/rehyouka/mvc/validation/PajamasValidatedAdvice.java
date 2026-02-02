@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 import io.github.rehyouka.mvc.api.PajamasValidated;
 import io.github.rehyouka.mvc.ex.PajamasValidatedArgsException;
 import io.github.rehyouka.mvc.ex.PajamasValidatedException;
-import io.github.rehyouka.mvc.utils.VmUtil;
+import io.github.rehyouka.pillow.utils.VmUtil;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
