@@ -45,27 +45,4 @@
         <neverBlock>${ASYNC_APPENDER_NEVER_BLOCK}</neverBlock>
         <appender-ref ref="APPENDER_ROLLING_FILE"/>
     </appender>
-
-    <!-- For cloud -->
-
-    <appender name="APPENDER_CLOUD" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-            <providers>
-                <timestamp/>
-                <logLevel/>
-                <loggerName/>
-                <message/>
-                <mdc/>
-                <stackTrace/>
-            </providers>
-        </encoder>
-    </appender>
-
-    <appender name="APPENDER_CLOUD_ASYNC" class="ch.qos.logback.classic.AsyncAppender">
-        <queueSize>${APPENDER_CLOUD_ASYNC_QUEUE_SIZE}</queueSize>
-        <discardingThreshold>${APPENDER_CLOUD_ASYNC_DISCARDING_THRESHOLD}</discardingThreshold>
-        <includeCallerData>${APPENDER_CLOUD_ASYNC_INCLUDE_CALLER_DATA}</includeCallerData>
-        <neverBlock>${APPENDER_CLOUD_ASYNC_NEVER_BLOCK}</neverBlock>
-        <appender-ref ref="APPENDER_CLOUD"/>
-    </appender>
 </included>

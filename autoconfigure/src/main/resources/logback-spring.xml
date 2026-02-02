@@ -16,9 +16,9 @@
   -->
 
 <configuration>
-    <include resource="logback/appenders.xml"/>
+    <include resource="logback/appenders_classic.xml"/>
     <root level="INFO">
-        <appender-ref ref="APPENDER_STDOUT"/>
+        <appender-ref ref="APPENDER_CONSOLE"/>
         <appender-ref ref="APPENDER_ASYNC"/>
     </root>
 </configuration>
