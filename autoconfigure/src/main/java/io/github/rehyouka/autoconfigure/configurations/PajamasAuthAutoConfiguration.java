@@ -75,6 +75,7 @@ import io.github.rehyouka.auth.token.JJWTTokenManager;
 import io.github.rehyouka.auth.utils.MatcherUtil;
 import io.github.rehyouka.autoconfigure.properties.PajamasAuthProperties;
 import io.github.rehyouka.kv.configure.LocalCachedMapParamsHelper;
+import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -132,7 +133,7 @@ public class PajamasAuthAutoConfiguration {
         return new TokenAuthorizationManager();
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.authentication-event-publisher", name = "enabled",
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.event-publisher", name = "enabled",
             havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean
     @Bean
@@ -140,9 +141,38 @@ public class PajamasAuthAutoConfiguration {
         return new LoggingAuthenticationEventPublisher();
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.security-filter-chain.username-password", name =
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.security-filter-chain.default", name =
             "enabled", havingValue = "true", matchIfMissing = true)
     @Order(Ordered.HIGHEST_PRECEDENCE)
+    @Bean
+    public SecurityFilterChain pajamasDefaultSecurityFilterChain(HttpSecurity httpSecurity) throws Exception {
+        PajamasAuthProperties.Default def = this.properties.getDef();
+        PajamasAuthProperties.Uris uris = def.getUris();
+        List<Endpoint> endpoints = def.getEndpoints();
+
+        List<RequestMatcher> requestMatchers = new ArrayList<>();
+        requestMatchers.add(MatcherUtil.of(HttpMethod.POST, uris.getSignUp()));
+        requestMatchers.add(MatcherUtil.of(HttpMethod.GET, uris.getFavicon()));
+        if (CollectionUtils.isNotEmpty(endpoints)) {
+            endpoints
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .map(MatcherUtil::ofEndpoint)
+                    .flatMap(List::stream)
+                    .filter(Objects::nonNull)
+                    .forEach(requestMatchers::add);
+        }
+        RequestMatcher[] matchersArray = requestMatchers.toArray(new RequestMatcher[0]);
+
+        return this.stateless(httpSecurity)
+                .securityMatchers(configurer -> configurer.requestMatchers(matchersArray))
+                .authorizeHttpRequests(configurer -> configurer.requestMatchers(matchersArray).permitAll())
+                .build();
+    }
+
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.security-filter-chain.username-password", name =
+            "enabled", havingValue = "true", matchIfMissing = true)
+    @Order(Ordered.HIGHEST_PRECEDENCE + 1)
     @Bean
     public SecurityFilterChain pajamasUsernamePasswordSecurityFilterChain(HttpSecurity httpSecurity,
                                                                           UserDetailsRepo repo,
@@ -164,16 +194,8 @@ public class PajamasAuthAutoConfiguration {
         authenticationFilter.setSuccessHandler(authenticationSuccessHandler);
 
         RequestMatcher requestMatcher = MatcherUtil.of(HttpMethod.POST, signInUri);
-        return httpSecurity
+        return this.stateless(httpSecurity)
                 .securityMatcher(requestMatcher)
-                .requestCache(configurer -> configurer.requestCache(new NullRequestCache()))
-                .securityContext(configurer -> configurer.securityContextRepository(new NullSecurityContextRepository()))
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .formLogin(AbstractHttpConfigurer::disable)
-                .logout(AbstractHttpConfigurer::disable)
-                .csrf(AbstractHttpConfigurer::disable)
-                .anonymous(AbstractHttpConfigurer::disable)
-                .sessionManagement(configurer -> configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterAt(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(configurer -> configurer.requestMatchers(requestMatcher).permitAll())
                 .build();
@@ -205,44 +227,15 @@ public class PajamasAuthAutoConfiguration {
         AuthenticationFilter authenticationFilter = new AuthenticationFilter(authenticationManager,
                 authenticationConverter);
 
-        return httpSecurity
-                .requestCache(configurer -> configurer.requestCache(new NullRequestCache()))
-                .securityContext(configurer -> configurer.securityContextRepository(new NullSecurityContextRepository()))
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .formLogin(AbstractHttpConfigurer::disable)
-                .logout(AbstractHttpConfigurer::disable)
-                .csrf(AbstractHttpConfigurer::disable)
-                .anonymous(AbstractHttpConfigurer::disable)
-                .sessionManagement(configurer -> configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        return this.stateless(httpSecurity)
                 .addFilterAt(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(configurer -> configurer.anyRequest().access(authorizationManager))
                 .build();
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.security-filter-chain.default", name =
-            "enabled", havingValue = "true", matchIfMissing = true)
-    @Bean
-    public SecurityFilterChain pajamasDefaultSecurityFilterChain(HttpSecurity httpSecurity) throws Exception {
-        PajamasAuthProperties.Default def = this.properties.getDef();
-        PajamasAuthProperties.Uris uris = def.getUris();
-        List<Endpoint> endpoints = def.getEndpoints();
-
-        List<RequestMatcher> requestMatchers = new ArrayList<>();
-        requestMatchers.add(MatcherUtil.of(HttpMethod.POST, uris.getSignUp()));
-        requestMatchers.add(MatcherUtil.of(HttpMethod.GET, uris.getFavicon()));
-        if (CollectionUtils.isNotEmpty(endpoints)) {
-            endpoints
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .map(MatcherUtil::ofEndpoint)
-                    .flatMap(List::stream)
-                    .filter(Objects::nonNull)
-                    .forEach(requestMatchers::add);
-        }
-        RequestMatcher[] matchersArray = requestMatchers.toArray(new RequestMatcher[0]);
-
+    @Nonnull
+    private HttpSecurity stateless(@Nonnull HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
-                .securityMatchers(configurer -> configurer.requestMatchers(matchersArray))
                 .requestCache(configurer -> configurer.requestCache(new NullRequestCache()))
                 .securityContext(configurer -> configurer.securityContextRepository(new NullSecurityContextRepository()))
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -250,12 +243,6 @@ public class PajamasAuthAutoConfiguration {
                 .logout(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
                 .anonymous(AbstractHttpConfigurer::disable)
-                .sessionManagement(configurer -> configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(configurer -> {
-                    configurer
-                            .requestMatchers(matchersArray).permitAll()
-                            .anyRequest().denyAll();
-                })
-                .build();
+                .sessionManagement(configurer -> configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
     }
 }

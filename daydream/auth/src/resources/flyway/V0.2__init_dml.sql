@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-INSERT INTO PUBLIC.T_USERS
+INSERT INTO PAJAMAS_AUTH.T_USERS
 (ID, CREATE_DATE, CREATE_USER_ID, UPDATE_DATE, UPDATE_USER_ID, USERNAME, PASSWORD, EMAIL)
-VALUES (-1, CURRENT_TIMESTAMP, 0, CURRENT_TIMESTAMP, 0, 'pajamas', '{noop}pajamas', 'gateway@pajamas.org')
+VALUES (-1, CURRENT_TIMESTAMP, 0, CURRENT_TIMESTAMP, 0, 'pajamas', '{noop}pajamas', 'email@rehyouka.org')
 ;
