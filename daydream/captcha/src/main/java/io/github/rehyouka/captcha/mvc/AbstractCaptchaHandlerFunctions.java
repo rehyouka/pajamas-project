@@ -27,7 +27,7 @@ import io.github.rehyouka.captcha.api.CaptchaEndpointSupport;
 import io.github.rehyouka.captcha.ex.CaptchaArgumentException;
 import io.github.rehyouka.captcha.ex.CaptchaValidationException;
 import io.github.rehyouka.captcha.experimental.CaptchaFingerprint;
-import io.github.rehyouka.captcha.util.ServletUtils;
+import io.github.rehyouka.captcha.utils.ServletUtil;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -76,7 +76,7 @@ public abstract class AbstractCaptchaHandlerFunctions extends CaptchaEndpointSup
         if (StringUtils.isBlank(fingerprintId)) {
             throw new CaptchaArgumentException("captcha id is required as a header.");
         }
-        String input = ServletUtils.readPlainText(req);
+        String input = ServletUtil.readPlainText(req);
         if (StringUtils.isBlank(input)) {
             throw new CaptchaArgumentException("input is required.");
         }

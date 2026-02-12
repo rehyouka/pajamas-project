@@ -1,6 +1,6 @@
 # ![favicon.ico](pillow%2Fsrc%2Fmain%2Fresources%2FMETA-INF%2Fresources%2Ffavicon.ico)&nbsp;ajamas Project
 
-###### _Coding a useless application framework in pajamas_
+###### _Something I threw together while lounging in pajamas_
 
 
 [![License-Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-282661)](https://www.apache.org/licenses/LICENSE-2.0)&nbsp;

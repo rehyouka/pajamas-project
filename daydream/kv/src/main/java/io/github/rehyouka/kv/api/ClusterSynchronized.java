@@ -34,7 +34,7 @@ import io.github.rehyouka.strtmpl.contexts.ReflectContext;
 @Inherited
 @Documented
 public @interface ClusterSynchronized {
-    String namespace() default "pajamas:client:lock:{" + ReflectContext.CLASS_NAME + "}#{" + ReflectContext.METHOD_NAME + "}";
+    String namespace() default "pajamas:lock:{" + ReflectContext.CLASS_NAME + "}#{" + ReflectContext.METHOD_NAME + "}";
 
     String resource() default "ALL";
 

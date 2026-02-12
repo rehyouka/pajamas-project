@@ -64,6 +64,15 @@ public final class JsonUtil {
     }
 
     @Nullable
+    public static <T> T objectifySilently(@Nullable String string, @Nonnull Class<T> clz) {
+        try {
+            return objectify(string, clz);
+        } catch (JsonProcessingException jpe) {
+            throw new RuntimeException(jpe);
+        }
+    }
+
+    @Nullable
     public static <T> T objectify(@Nullable InputStream input, @Nonnull Class<T> clz) throws IOException {
         return input != null ? OBJECT_MAPPER.readValue(input, clz) : null;
     }
@@ -79,6 +88,18 @@ public final class JsonUtil {
                                                 @Nonnull Class<V> valClz) throws JsonProcessingException {
         return StringUtils.isNotBlank(string) ? OBJECT_MAPPER.readValue(string,
                 TYPE_FACTORY.constructMapType(Map.class, keyClz, valClz)) : Collections.emptyMap();
+    }
+
+    @Nonnull
+    public static <K, V> Map<K, V> objectifyMap(@Nullable InputStream input, @Nonnull Class<K> keyClz,
+                                                @Nonnull Class<V> valClz) throws IOException {
+        return input != null ? OBJECT_MAPPER.readValue(input, TYPE_FACTORY.constructMapType(Map.class, keyClz,
+                valClz)) : Collections.emptyMap();
+    }
+
+    @Nonnull
+    public static Map<String, String> objectifyMap(@Nullable InputStream input) throws IOException {
+        return objectifyMap(input, String.class, String.class);
     }
 
     @Nonnull

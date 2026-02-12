@@ -19,7 +19,7 @@ package io.github.rehyouka.autoconfigure.properties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 
-import io.github.rehyouka.captcha.util.KaptchaProperties;
+import io.github.rehyouka.captcha.utils.KaptchaProperties;
 import lombok.Data;
 
 /**

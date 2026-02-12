@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.rehyouka.captcha.util;
+package io.github.rehyouka.captcha.utils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -33,10 +33,10 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author william
  * @since 2024/9/21
  */
-public final class ServletUtils {
+public final class ServletUtil {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private ServletUtils() {
+    private ServletUtil() {
     }
 
     public static String readPlainText(@Nonnull ServletRequest request) throws IOException {

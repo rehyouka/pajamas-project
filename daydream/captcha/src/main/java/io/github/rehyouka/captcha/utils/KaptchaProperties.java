@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.rehyouka.captcha.util;
+package io.github.rehyouka.captcha.utils;
 
 import com.google.code.kaptcha.Constants;
 import com.google.code.kaptcha.util.Config;

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.rehyouka.captcha.util;
+package io.github.rehyouka.captcha.utils;
 
 import org.apache.commons.jexl3.JexlBuilder;
 import org.apache.commons.jexl3.JexlContext;
@@ -28,10 +28,10 @@ import jakarta.annotation.Nullable;
  * @author william
  * @since 2024/9/22
  */
-public final class JexlUtils {
+public final class JexlUtil {
     private static final JexlContext CONTEXT_EMPTY = new MapContext();
 
-    private JexlUtils() {
+    private JexlUtil() {
     }
 
     @Nullable

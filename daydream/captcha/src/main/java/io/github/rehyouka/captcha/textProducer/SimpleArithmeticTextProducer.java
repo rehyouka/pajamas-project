@@ -29,7 +29,7 @@ import io.github.rehyouka.captcha.api.PuzzlingTextProducer;
 import io.github.rehyouka.captcha.constants.CaptchaPropertyEntries;
 import io.github.rehyouka.captcha.ex.CaptchaArithmeticException;
 import io.github.rehyouka.captcha.ex.CaptchaPropertyException;
-import io.github.rehyouka.captcha.util.JexlUtils;
+import io.github.rehyouka.captcha.utils.JexlUtil;
 import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -89,7 +89,7 @@ public class SimpleArithmeticTextProducer extends Configurable implements Puzzli
     @Nonnull
     @Override
     public String solve(@Nonnull String puzzle) {
-        Integer answer = JexlUtils.literalsCalculate(puzzle, Integer.class);
+        Integer answer = JexlUtil.literalsCalculate(puzzle, Integer.class);
         log.trace("puzzle: [{}], answer: [{}]", puzzle, answer);
         if (answer == null) {
             throw new CaptchaArithmeticException("answer is blank");

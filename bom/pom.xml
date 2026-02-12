@@ -63,6 +63,11 @@
                 <artifactId>strtmpl</artifactId>
                 <version>2025</version>
             </dependency>
+            <dependency>
+                <groupId>io.github.rehyouka</groupId>
+                <artifactId>auth</artifactId>
+                <version>2025</version>
+            </dependency>
 
         </dependencies>
     </dependencyManagement>
