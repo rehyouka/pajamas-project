@@ -16,10 +16,10 @@
 
 package io.github.rehyouka.auth.authenticate;
 
+import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RLocalCachedMap;
 import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.AuthenticationServiceException;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Optional;
@@ -27,29 +27,48 @@ import java.util.Optional;
 import io.github.rehyouka.auth.api.PajamasUserDetails;
 import io.github.rehyouka.auth.entities.UserDetailsEntity;
 import io.github.rehyouka.auth.repos.UserDetailsRepo;
+import io.github.rehyouka.auth.token.AbstractTokenManager;
 import jakarta.annotation.Nonnull;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author william
- * @since 2026/2/11
+ * @since 2026/2/25
  */
 @Slf4j
-public class TokenAuthenticationManager extends AbstractEzAuthenticationManager<PajamasTokenAuthentication> {
+public class PajamasTokenAuthenticationFilter extends AbstractEzAuthenticationFilter<PajamasTokenAuthentication> {
     private final UserDetailsRepo repo;
     private final RLocalCachedMap<Long, UserDetails> cachedMap;
+    private final String headerName;
+    private final AbstractTokenManager tokenManager;
 
-    public TokenAuthenticationManager(AuthenticationEventPublisher eventPublisher,
-                                      Boolean eraseCredentialsAfterAuthentication, UserDetailsRepo repo,
-                                      RLocalCachedMap<Long, UserDetails> cachedMap) {
-        super(eventPublisher, eraseCredentialsAfterAuthentication, PajamasTokenAuthentication.class);
+    public PajamasTokenAuthenticationFilter(AuthenticationEventPublisher eventPublisher,
+                                            Boolean eraseCredentialsAfterAuthentication, UserDetailsRepo repo,
+                                            RLocalCachedMap<Long, UserDetails> cachedMap, String headerName,
+                                            AbstractTokenManager tokenManager) {
+        super(eventPublisher, eraseCredentialsAfterAuthentication, PajamasTokenAuthentication.class, false);
         this.repo = repo;
         this.cachedMap = cachedMap;
+        this.headerName = headerName;
+        this.tokenManager = tokenManager;
+    }
+
+
+    @Nonnull
+    @Override
+    protected PajamasTokenAuthentication convert(@Nonnull HttpServletRequest request) {
+        String encrypt = request.getHeader(this.headerName);
+        if (StringUtils.isBlank(encrypt)) {
+            throw new AuthenticationServiceException("encrypt is blank");
+        }
+        String decrypt = this.tokenManager.decrypt(encrypt);
+        return PajamasTokenAuthentication.unauthenticated(encrypt, decrypt);
     }
 
     @Nonnull
     @Override
-    protected Authentication doAuthenticate(@Nonnull PajamasTokenAuthentication unauthenticated) {
+    protected PajamasTokenAuthentication doAuthenticate(@Nonnull PajamasTokenAuthentication unauthenticated) {
         Long userId = null;
         try {
             userId = Long.valueOf((String) unauthenticated.getCredentials());

@@ -64,15 +64,6 @@ public final class JsonUtil {
     }
 
     @Nullable
-    public static <T> T objectifySilently(@Nullable String string, @Nonnull Class<T> clz) {
-        try {
-            return objectify(string, clz);
-        } catch (JsonProcessingException jpe) {
-            throw new RuntimeException(jpe);
-        }
-    }
-
-    @Nullable
     public static <T> T objectify(@Nullable InputStream input, @Nonnull Class<T> clz) throws IOException {
         return input != null ? OBJECT_MAPPER.readValue(input, clz) : null;
     }

@@ -25,7 +25,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -34,9 +37,11 @@ import io.github.rehyouka.autoconfigure.bootstrap.PajamasPropertyNames;
 import io.github.rehyouka.autoconfigure.properties.PajamasMvcProperties;
 import io.github.rehyouka.ctx.aop.AspectJAdvisorBuilder;
 import io.github.rehyouka.mvc.api.PajamasValidated;
+import io.github.rehyouka.mvc.err.HttpThrowableHandlerExceptionFilter;
 import io.github.rehyouka.mvc.err.HttpThrowableHandlerExceptionResolver;
 import io.github.rehyouka.mvc.validation.PajamasValidatedAdvice;
 import io.github.rehyouka.pillow.x.DeSensitiveModule;
+import jakarta.servlet.Filter;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -83,11 +88,23 @@ public class PajamasMvcAutoConfiguration implements WebMvcConfigurer {
                 .build();
     }
 
-    @ConditionalOnProperty(prefix = "io.github.rehyouka.mvc.error", name = "enable-handler-exception-resolver",
-            havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.mvc.error", name = "enable-resolver", havingValue = "true", matchIfMissing = true)
     @Bean
     public HandlerExceptionResolver pajamasHandlerExceptionResolver() {
         PajamasMvcProperties.Error properties = this.properties.getError();
         return new HttpThrowableHandlerExceptionResolver(properties.getDefaultMessage());
+    }
+
+    @ConditionalOnProperty(prefix = "io.github.rehyouka.mvc.error", name = "enable-filter", havingValue = "true")
+    @Bean
+    public FilterRegistrationBean<HttpThrowableHandlerExceptionFilter> pajamasHttpThrowableHandlerExceptionFilter() {
+        PajamasMvcProperties.Error properties = this.properties.getError();
+        HttpThrowableHandlerExceptionFilter filter = new HttpThrowableHandlerExceptionFilter(properties.getDefaultMessage());
+        FilterRegistrationBean<HttpThrowableHandlerExceptionFilter> filterBean = new FilterRegistrationBean<>();
+        filterBean.setFilter(filter);
+        filterBean.setName(filterBean.getClass().getSimpleName());
+        filterBean.addUrlPatterns("/*");
+        filterBean.setOrder(filter.getOrder());
+        return filterBean;
     }
 }

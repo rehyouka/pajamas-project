@@ -16,6 +16,8 @@
 
 package io.github.rehyouka.auth.api;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.Authentication;
@@ -68,7 +70,7 @@ public class PajamasUserDetails implements UserDetails {
 
     @Nonnull
     public static PajamasUserDetails current() {
-        SecurityContext context = SecurityContextHolder.getContext();
+        SecurityContext context = SecurityContextHolder.getContextHolderStrategy().getContext();
         Authentication authentication = context.getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new UserDetailsException("authentication is missed to authenticated.");
@@ -101,25 +103,29 @@ public class PajamasUserDetails implements UserDetails {
                 .build();
 
         List<RoleEntity> roleEntities = Collections.emptyList();
-        if (CollectionUtils.isNotEmpty(entity.getRoles())) {
-            roleEntities = entity
-                    .getRoles()
-                    .stream()
-                    .filter(StringUtils::isNotBlank)
-                    .map(json -> JsonUtil.objectifySilently(json, RoleEntity.class))
-                    .filter(aEntity -> aEntity != null && aEntity.getId() != null)
-                    .toList();
+        if (StringUtils.isNotBlank(entity.getRoles())) {
+            try {
+                roleEntities = JsonUtil
+                        .objectifyList(entity.getRoles(), RoleEntity.class)
+                        .stream()
+                        .filter(aEntity -> aEntity != null && aEntity.getId() != null)
+                        .toList();
+            } catch (JsonProcessingException jpe) {
+                throw new IllegalStateException("Fail to convert to List<RoleEntity>", jpe);
+            }
         }
 
         List<EndpointEntity> endpointEntities = Collections.emptyList();
-        if (CollectionUtils.isNotEmpty(entity.getEndpoints())) {
-            endpointEntities = entity
-                    .getEndpoints()
-                    .stream()
-                    .filter(StringUtils::isNotBlank)
-                    .map(json -> JsonUtil.objectifySilently(json, EndpointEntity.class))
-                    .filter(aEntity -> aEntity != null && aEntity.getId() != null)
-                    .toList();
+        if (StringUtils.isNotBlank(entity.getEndpoints())) {
+            try {
+                endpointEntities = JsonUtil
+                        .objectifyList(entity.getEndpoints(), EndpointEntity.class)
+                        .stream()
+                        .filter(aEntity -> aEntity != null && aEntity.getId() != null)
+                        .toList();
+            } catch (JsonProcessingException jpe) {
+                throw new IllegalStateException("Fail to convert to List<EndpointEntity>", jpe);
+            }
         }
 
         return new PajamasUserDetails(userEntity, roleEntities, endpointEntities);

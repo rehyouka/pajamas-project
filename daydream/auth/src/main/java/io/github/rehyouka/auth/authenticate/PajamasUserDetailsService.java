@@ -21,14 +21,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import java.util.Objects;
-
 import io.github.rehyouka.auth.api.PajamasUserDetails;
 import io.github.rehyouka.auth.entities.UserDetailsEntity;
 import io.github.rehyouka.auth.repos.UserDetailsRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import reactor.core.publisher.Mono;
 
 /**
  * @author william
@@ -36,7 +33,7 @@ import reactor.core.publisher.Mono;
  */
 @Slf4j
 @RequiredArgsConstructor
-public class UsernameBasedUserDetailsService implements UserDetailsService {
+public class PajamasUserDetailsService implements UserDetailsService {
     private final UserDetailsRepo repo;
 
     @Override
@@ -48,13 +45,13 @@ public class UsernameBasedUserDetailsService implements UserDetailsService {
         UserDetailsEntity entity = this.repo.findByUsername(username);
         log.trace("loadUserByUsername(username=[{}]) entity=[{}]", username, entity);
         if (entity == null) {
-            throw new UsernameNotFoundException("loadUserByUsername(username=[" + username +"]) entity not found");
+            throw new UsernameNotFoundException("loadUserByUsername(username=[" + username + "]) entity not found");
         }
 
         UserDetails userDetails = PajamasUserDetails.ofEntity(entity);
         log.trace("loadUserByUsername(username=[{}]) userDetails=[{}]", username, userDetails);
         if (userDetails == null) {
-            throw new UsernameNotFoundException("loadUserByUsername(username=[" + username +"]) userDetails is null");
+            throw new UsernameNotFoundException("loadUserByUsername(username=[" + username + "]) userDetails is null");
         }
 
         return userDetails;

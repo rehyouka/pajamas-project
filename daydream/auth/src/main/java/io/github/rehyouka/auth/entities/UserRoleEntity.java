@@ -18,6 +18,7 @@ package io.github.rehyouka.auth.entities;
 
 import io.github.rehyouka.jdbc.api.AbstractEntity;
 import io.github.rehyouka.pillow.api.Sensitive;
+import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,7 +30,8 @@ import lombok.experimental.SuperBuilder;
  * @author william
  * @since 2024/12/22
  */
-@Table(name = "T_USER_ROLES")
+@Table(name = "T_USER_ROLES", schema = "PAJAMAS_AUTH")
+@Entity
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor

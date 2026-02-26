@@ -23,8 +23,8 @@ import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import io.github.rehyouka.auth.configure.Endpoint;
 import io.github.rehyouka.auth.authenticate.PasswordEncoderEntry;
+import io.github.rehyouka.auth.configure.Endpoint;
 import io.github.rehyouka.kv.configure.CachingCodecs;
 import lombok.Data;
 
@@ -35,9 +35,15 @@ import lombok.Data;
 @ConfigurationProperties(prefix = "io.github.rehyouka.auth")
 @Data
 public class PajamasAuthProperties {
+    private Default def = new Default();
     private UsernamePassword usernamePassword = new UsernamePassword();
     private Token token = new Token();
-    private Default def = new Default();
+
+    @Data
+    public static class Default {
+        private List<Endpoint> endpoints;
+        private Boolean disableFrameOptions = false;
+    }
 
     @Data
     public static class UsernamePassword {
@@ -59,18 +65,6 @@ public class PajamasAuthProperties {
         private Duration ttl = Duration.ofSeconds(30 * 60);
         private Boolean eraseCredentialsAfterAuthentication = true;
         private Caching caching = new Caching();
-    }
-
-    @Data
-    public static class Default {
-        private Uris uris;
-        private List<Endpoint> endpoints;
-    }
-
-    @Data
-    public static class Uris {
-        private String signUp = "/sign-up";
-        private String favicon = "/favicon.ico";
     }
 
     /**

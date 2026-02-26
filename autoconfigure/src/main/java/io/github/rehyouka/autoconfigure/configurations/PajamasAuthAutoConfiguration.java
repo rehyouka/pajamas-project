@@ -16,13 +16,12 @@
 
 package io.github.rehyouka.autoconfigure.configurations;
 
-import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.redisson.api.RLocalCachedMap;
 import org.redisson.api.RedissonClient;
 import org.redisson.api.options.LocalCachedMapOptions;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -33,26 +32,22 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationEventPublisher;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
-import org.springframework.security.web.authentication.AuthenticationConverter;
-import org.springframework.security.web.authentication.AuthenticationFilter;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
@@ -61,28 +56,28 @@ import java.util.Objects;
 
 import io.github.rehyouka.auth.api.PajamasUserDetails;
 import io.github.rehyouka.auth.authenticate.LoggingAuthenticationEventPublisher;
+import io.github.rehyouka.auth.authenticate.PajamasTokenAuthenticationFilter;
+import io.github.rehyouka.auth.authenticate.PajamasUsernamePasswordAuthenticationFilter;
 import io.github.rehyouka.auth.authenticate.PasswordEncoderEntry;
-import io.github.rehyouka.auth.authenticate.TokenAuthenticationConverter;
-import io.github.rehyouka.auth.authenticate.TokenAuthenticationManager;
-import io.github.rehyouka.auth.authenticate.UsernamePasswordAuthenticationConverter;
-import io.github.rehyouka.auth.authenticate.UsernamePasswordAuthenticationManager;
-import io.github.rehyouka.auth.authenticate.UsernamePasswordAuthenticationSuccessHandler;
 import io.github.rehyouka.auth.authorize.TokenAuthorizationManager;
 import io.github.rehyouka.auth.configure.Endpoint;
 import io.github.rehyouka.auth.repos.UserDetailsRepo;
 import io.github.rehyouka.auth.token.AbstractTokenManager;
 import io.github.rehyouka.auth.token.JJWTTokenManager;
 import io.github.rehyouka.auth.utils.MatcherUtil;
+import io.github.rehyouka.auth.utils.ObjectUtil;
 import io.github.rehyouka.autoconfigure.properties.PajamasAuthProperties;
 import io.github.rehyouka.kv.configure.LocalCachedMapParamsHelper;
 import jakarta.annotation.Nonnull;
+import jakarta.servlet.Filter;
 import lombok.RequiredArgsConstructor;
 
 /**
  * @author william
  * @since 2026/2/4
  */
-@ConditionalOnProperty(prefix = "io.github.rehyouka.auth", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "io.github.rehyouka.auth", name = "enabled", havingValue = "true", matchIfMissing =
+        true)
 @ConditionalOnClass(PajamasUserDetails.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableConfigurationProperties(PajamasAuthProperties.class)
@@ -147,26 +142,29 @@ public class PajamasAuthAutoConfiguration {
     @Bean
     public SecurityFilterChain pajamasDefaultSecurityFilterChain(HttpSecurity httpSecurity) throws Exception {
         PajamasAuthProperties.Default def = this.properties.getDef();
-        PajamasAuthProperties.Uris uris = def.getUris();
         List<Endpoint> endpoints = def.getEndpoints();
+        Boolean disableFrameOptions = def.getDisableFrameOptions();
 
-        List<RequestMatcher> requestMatchers = new ArrayList<>();
-        requestMatchers.add(MatcherUtil.of(HttpMethod.POST, uris.getSignUp()));
-        requestMatchers.add(MatcherUtil.of(HttpMethod.GET, uris.getFavicon()));
-        if (CollectionUtils.isNotEmpty(endpoints)) {
-            endpoints
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .map(MatcherUtil::ofEndpoint)
-                    .flatMap(List::stream)
-                    .filter(Objects::nonNull)
-                    .forEach(requestMatchers::add);
+        RequestMatcher[] matchers = ObjectUtil
+                .getOrEmpty(endpoints)
+                .stream()
+                .filter(Objects::nonNull)
+                .map(MatcherUtil::ofEndpoint)
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .toList()
+                .toArray(new RequestMatcher[0]);
+
+        if (ArrayUtils.isNotEmpty(matchers)) {
+            httpSecurity.securityMatchers(configurer -> configurer.requestMatchers(matchers));
         }
-        RequestMatcher[] matchersArray = requestMatchers.toArray(new RequestMatcher[0]);
+
+        if (disableFrameOptions) {
+            httpSecurity.headers(configurer -> configurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable));
+        }
 
         return this.stateless(httpSecurity)
-                .securityMatchers(configurer -> configurer.requestMatchers(matchersArray))
-                .authorizeHttpRequests(configurer -> configurer.requestMatchers(matchersArray).permitAll())
+                .authorizeHttpRequests(configurer -> configurer.anyRequest().permitAll())
                 .build();
     }
 
@@ -182,28 +180,20 @@ public class PajamasAuthAutoConfiguration {
         PajamasAuthProperties.UsernamePassword usernamePassword = this.properties.getUsernamePassword();
         String signInUri = usernamePassword.getUri();
         Boolean eraseCredentialsAfterAuthentication = usernamePassword.getEraseCredentialsAfterAuthentication();
-        String headerName = this.properties.getToken().getHeaderName();
-        AuthenticationManager authenticationManager =
-                new UsernamePasswordAuthenticationManager(eventPublisher,
-                        eraseCredentialsAfterAuthentication, repo, passwordEncoder);
-        AuthenticationConverter authenticationConverter = new UsernamePasswordAuthenticationConverter();
-        AuthenticationSuccessHandler authenticationSuccessHandler =
-                new UsernamePasswordAuthenticationSuccessHandler(tokenManager, headerName);
-        AuthenticationFilter authenticationFilter = new AuthenticationFilter(authenticationManager,
-                authenticationConverter);
-        authenticationFilter.setSuccessHandler(authenticationSuccessHandler);
 
-        RequestMatcher requestMatcher = MatcherUtil.of(HttpMethod.POST, signInUri);
+        String headerName = this.properties.getToken().getHeaderName();
+        Filter filter = new PajamasUsernamePasswordAuthenticationFilter(eventPublisher,
+                eraseCredentialsAfterAuthentication, repo, passwordEncoder, tokenManager, headerName);
+
         return this.stateless(httpSecurity)
-                .securityMatcher(requestMatcher)
-                .addFilterAt(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .authorizeHttpRequests(configurer -> configurer.requestMatchers(requestMatcher).permitAll())
+                .securityMatcher(MatcherUtil.of(HttpMethod.POST, signInUri))
+                .addFilterAt(filter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(configurer -> configurer.anyRequest().permitAll())
                 .build();
     }
 
     @ConditionalOnProperty(prefix = "io.github.rehyouka.auth.security-filter-chain.token", name =
             "enabled", havingValue = "true", matchIfMissing = true)
-    @ConditionalOnBean(RedissonClient.class)
     @Bean
     public SecurityFilterChain pajamasTokenSecurityFilterChain(HttpSecurity httpSecurity,
                                                                AbstractTokenManager tokenManager,
@@ -220,15 +210,11 @@ public class PajamasAuthAutoConfiguration {
         }
         RLocalCachedMap<Long, UserDetails> cachedMap = client.getLocalCachedMap(options);
 
-        AuthenticationManager authenticationManager = new TokenAuthenticationManager(eventPublisher,
-                token.getEraseCredentialsAfterAuthentication(), repo, cachedMap);
-        AuthenticationConverter authenticationConverter = new TokenAuthenticationConverter(token.getHeaderName(),
-                tokenManager);
-        AuthenticationFilter authenticationFilter = new AuthenticationFilter(authenticationManager,
-                authenticationConverter);
+        Filter filter = new PajamasTokenAuthenticationFilter(eventPublisher,
+                token.getEraseCredentialsAfterAuthentication(), repo, cachedMap, token.getHeaderName(), tokenManager);
 
         return this.stateless(httpSecurity)
-                .addFilterAt(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAt(filter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(configurer -> configurer.anyRequest().access(authorizationManager))
                 .build();
     }

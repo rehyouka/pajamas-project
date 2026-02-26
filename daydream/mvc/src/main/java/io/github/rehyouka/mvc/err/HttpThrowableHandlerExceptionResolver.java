@@ -16,16 +16,10 @@
 
 package io.github.rehyouka.mvc.err;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.annotation.ResponseStatusExceptionResolver;
 
-import java.io.IOException;
-import java.util.Objects;
-
-import io.github.rehyouka.mvc.ex.HttpThrowableHandlingException;
-import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -53,31 +47,7 @@ public class HttpThrowableHandlerExceptionResolver extends AbstractHttpThrowable
     @Override
     public ModelAndView resolveException(HttpServletRequest request, HttpServletResponse response, Object handler,
                                          Exception ex) {
-        try {
-            if (response.isCommitted()) {
-                return null;
-            }
-            Definition definition = tryParseDefinition(ex);
-            if (definition == null) {
-                return null;
-            }
-
-            response.setStatus(definition.code());
-            this.writeBodyAsPlainText(response, definition.message());
-        } catch (Exception anyEx) {
-            throw new HttpThrowableHandlingException(anyEx);
-        }
+        this.handle(request, response, ex);
         return new ModelAndView();
-    }
-
-    private void writeBodyAsPlainText(@Nonnull HttpServletResponse response, @Nullable String plainText) throws IOException {
-        Objects.requireNonNull(response);
-        response.setContentType(CONTENT_TYPE.toString());
-        if (StringUtils.isNotBlank(plainText)) {
-            try (var writer = response.getWriter()) {
-                writer.write(plainText);
-                writer.flush();
-            }
-        }
     }
 }

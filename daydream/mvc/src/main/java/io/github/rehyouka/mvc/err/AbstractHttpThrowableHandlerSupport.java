@@ -24,15 +24,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import io.github.rehyouka.mvc.ex.HttpThrowableHandlingException;
 import io.github.rehyouka.pillow.api.HttpThrowable;
 import io.github.rehyouka.pillow.utils.FunctionUtil;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author william
  * @since 2025/2/20
  */
+@Slf4j
 public abstract class AbstractHttpThrowableHandlerSupport implements Ordered {
     private static final HttpStatus HTTP_STATUS_DEFAULT = HttpStatus.INTERNAL_SERVER_ERROR;
     protected static final MediaType CONTENT_TYPE = MediaType.TEXT_PLAIN;
@@ -47,8 +52,42 @@ public abstract class AbstractHttpThrowableHandlerSupport implements Ordered {
         return Ordered.HIGHEST_PRECEDENCE;
     }
 
+    /**
+     * @param request  request
+     * @param response response
+     * @param ex       ex
+     * @author william
+     * @since 2026/2/25
+     */
+    protected void handle(HttpServletRequest request, HttpServletResponse response, Exception ex) {
+        try {
+            if (ex == null) {
+                throw new IllegalArgumentException("ex is required");
+            }
+            if (response.isCommitted()) {
+                log.warn("response had been committed", ex);
+                return;
+            }
+            Definition definition = tryParseDefinition(ex);
+            if (definition == null) {
+                return;
+            }
+            response.setStatus(definition.code());
+            response.setContentType(CONTENT_TYPE.toString());
+            if (StringUtils.isNotBlank(definition.message())) {
+                try (var writer = response.getWriter()) {
+                    writer.write(definition.message());
+                    writer.flush();
+                }
+            }
+        } catch (Exception anyEx) {
+            log.error("HttpThrowable handling exception", anyEx);
+            throw new HttpThrowableHandlingException(anyEx);
+        }
+    }
+
     @Nullable
-    protected Definition tryParseDefinition(@Nonnull Throwable ex) {
+    private Definition tryParseDefinition(@Nonnull Throwable ex) {
         Definition definition = null;
         if (ex instanceof HttpThrowable httpThrowable) {
             HttpStatus httpStatus = this.tryExtractAnnotation(httpThrowable);
@@ -75,6 +114,6 @@ public abstract class AbstractHttpThrowableHandlerSupport implements Ordered {
         return FunctionUtil.applyIfNonnull(annotation, ResponseStatus::value);
     }
 
-    protected record Definition(int code, String message) {
+    private record Definition(int code, String message) {
     }
 }

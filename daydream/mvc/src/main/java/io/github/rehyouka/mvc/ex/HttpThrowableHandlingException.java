@@ -16,18 +16,15 @@
 
 package io.github.rehyouka.mvc.ex;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 import jakarta.annotation.Nullable;
 
 /**
  * @author william
  * @since 2025/3/2
  */
-public class HttpThrowableHandlingException extends ResponseStatusException {
+public class HttpThrowableHandlingException extends RuntimeException {
     public HttpThrowableHandlingException(@Nullable Throwable cause, @Nullable String reason) {
-        super(HttpStatus.INTERNAL_SERVER_ERROR, reason, cause);
+        super(reason, cause);
     }
 
     public HttpThrowableHandlingException(@Nullable Throwable cause) {

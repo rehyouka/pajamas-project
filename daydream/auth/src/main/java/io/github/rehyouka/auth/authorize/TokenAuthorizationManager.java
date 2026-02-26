@@ -41,12 +41,7 @@ public class TokenAuthorizationManager implements AuthorizationManager<RequestAu
     public AuthorizationDecision check(Supplier<Authentication> authenticationSupplier,
                                        RequestAuthorizationContext authorizationContext) {
         Authentication authentication = authenticationSupplier.get();
-        if (authentication == null || !authentication.isAuthenticated() || !(authentication instanceof PajamasTokenAuthentication)) {
-            throw new AuthorizationServiceException("token type not supported.");
-        }
-        if (!(authentication.getPrincipal() instanceof PajamasUserDetails userDetails)) {
-            throw new AuthorizationServiceException("token.principal is not a pajamas-user-details.");
-        }
+        PajamasUserDetails userDetails = obtainsUserDetails(authentication);
         boolean matched = false;
         List<EndpointEntity> entities = userDetails.getEndpointEntities();
         if (CollectionUtils.isNotEmpty(entities)) {
@@ -57,5 +52,19 @@ public class TokenAuthorizationManager implements AuthorizationManager<RequestAu
                     .anyMatch(match -> match.matches(request));
         }
         return new AuthorizationDecision(matched);
+    }
+
+    private static PajamasUserDetails obtainsUserDetails(Authentication authentication) {
+        if (!(authentication instanceof PajamasTokenAuthentication pajamasTokenAuthentication)) {
+            throw new AuthorizationServiceException("authorization type not supported.");
+        }
+        if (!authentication.isAuthenticated()) {
+            throw new AuthorizationServiceException("unauthenticated.");
+        }
+        PajamasUserDetails userDetails = pajamasTokenAuthentication.getUserDetails();
+        if (userDetails == null) {
+            throw new AuthorizationServiceException("user-details not found.");
+        }
+        return userDetails;
     }
 }

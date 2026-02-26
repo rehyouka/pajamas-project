@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.rehyouka.jdbc.jpa;
+package io.github.rehyouka.jdbc.ex;
 
 
 import java.io.Serial;
@@ -30,7 +30,7 @@ public class PajamasJpaDataException extends AbstractHttpRuntimeException {
     @Serial
     private static final long serialVersionUID = -7797201423066805693L;
 
-    PajamasJpaDataException(String message) {
+    public PajamasJpaDataException(String message) {
         super(message);
     }
 }

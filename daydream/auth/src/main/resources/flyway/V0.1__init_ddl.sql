@@ -65,7 +65,7 @@ create table PAJAMAS_AUTH.T_ENDPOINTS
 -- create table endpoints
 (
     ID             BIGINT auto_increment,
-    "GROUP" CHARACTER VARYING(32),
+    "GROUP"        CHARACTER VARYING(32),
     APP_NAME       CHARACTER VARYING(64),
     PATTERN        CHARACTER VARYING(128) not null,
     METHOD         CHARACTER VARYING(8)   not null,
@@ -143,7 +143,7 @@ comment on column PAJAMAS_AUTH.T_ROLE_ENDPOINTS.DEL is 'it will be deleted as se
 comment on column PAJAMAS_AUTH.T_ROLE_ENDPOINTS.VER is 'for optimistic lock';
 
 -- create view for UserDetailsService.findByUsername
-CREATE FORCE VIEW "PAJAMAS_AUTH"."V_USER_DETAILS"
+CREATE VIEW "PAJAMAS_AUTH"."V_USER_DETAILS"
             ("ID", "USERNAME", "PASSWORD", "EMAIL", "AVATAR", "STATUS", "DEL", "ROLES", "ENDPOINTS") AS
 SELECT "TU"."ID",
        "TU"."USERNAME",
@@ -152,8 +152,8 @@ SELECT "TU"."ID",
        "TU"."AVATAR",
        "TU"."STATUS",
        "TU"."DEL",
-       ARRAY_AGG(JSON_OBJECT('id': "TR"."ID", 'code': "TR"."CODE"))                                                            AS "ROLES",
-       ARRAY_AGG(JSON_OBJECT('id': "TE"."ID", 'group': "TE"."GROUP", 'appName': "TE"."APP_NAME", 'pattern': "TE"."PATTERN", 'method': "TE"."METHOD")) AS "ENDPOINTS"
+       JSON_ARRAYAGG(JSON_OBJECT('id': "TR"."ID", 'code': "TR"."CODE"))                                                            AS "ROLES",
+       JSON_ARRAYAGG(JSON_OBJECT('id': "TE"."ID", 'group': "TE"."GROUP", 'appName': "TE"."APP_NAME", 'pattern': "TE"."PATTERN", 'method': "TE"."METHOD")) AS "ENDPOINTS"
 FROM "PAJAMAS_AUTH"."T_USERS" "TU"
          LEFT OUTER JOIN "PAJAMAS_AUTH"."T_USER_ROLES" "TUR"
                          ON "TU"."ID" = "TUR"."USER_ID" AND ("TUR"."DEL" = CAST(0 AS BIGINT))

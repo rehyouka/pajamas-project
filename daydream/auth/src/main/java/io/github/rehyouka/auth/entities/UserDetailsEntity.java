@@ -17,9 +17,10 @@
 package io.github.rehyouka.auth.entities;
 
 
-import java.util.List;
-
+import io.github.rehyouka.jdbc.jpa.AbstractJsonArrayAttributeConverter;
 import io.github.rehyouka.pillow.api.Sensitive;
+import jakarta.persistence.Converter;
+import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Data;
@@ -28,7 +29,8 @@ import lombok.Data;
  * @author william
  * @since 2024/12/23
  */
-@Table(name = "V_USER_DETAILS")
+@Table(name = "V_USER_DETAILS", schema = "PAJAMAS_AUTH")
+@Entity
 @Data
 public class UserDetailsEntity {
     @Id
@@ -44,6 +46,25 @@ public class UserDetailsEntity {
     private Integer status;
     @Sensitive
     private Long del;
-    private List<String> roles;
-    private List<String> endpoints;
+    //    @Convert(converter = RoleEntityArrayAttributeConverter.class)
+//    @Column(columnDefinition = "CLOB")
+    private String roles;
+    //    @Convert(converter = EndpointEntityListAttributeConverter.class)
+//    @Column(columnDefinition = "CLOB")
+    private String endpoints;
 }
+
+@Converter
+class RoleEntityArrayAttributeConverter extends AbstractJsonArrayAttributeConverter<RoleEntity> {
+    RoleEntityArrayAttributeConverter() {
+        super(RoleEntity.class);
+    }
+}
+
+@Converter
+class EndpointEntityListAttributeConverter extends AbstractJsonArrayAttributeConverter<EndpointEntity> {
+    EndpointEntityListAttributeConverter() {
+        super(EndpointEntity.class);
+    }
+}
+

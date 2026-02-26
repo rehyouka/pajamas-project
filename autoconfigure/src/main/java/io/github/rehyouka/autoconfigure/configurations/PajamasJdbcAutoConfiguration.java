@@ -43,6 +43,7 @@ import java.time.Duration;
 import javax.sql.DataSource;
 
 import io.github.rehyouka.autoconfigure.bootstrap.PajamasPropertyNames;
+import io.github.rehyouka.autoconfigure.properties.PajamasJdbcProperties;
 import io.github.rehyouka.ctx.aop.AspectJAdvisorBuilder;
 import io.github.rehyouka.jdbc.api.AbstractEntity;
 import io.github.rehyouka.jdbc.api.WithoutDataSource;
@@ -51,7 +52,6 @@ import io.github.rehyouka.jdbc.jpa.RepoFactoryBean;
 import io.github.rehyouka.jdbc.jpa.UserAuditorAware;
 import io.github.rehyouka.jdbc.tx.NameMatchTransactionAttributeSourceBuilder;
 import io.github.rehyouka.jdbc.tx.RuleBasedTransactionAttributeConfig;
-import io.github.rehyouka.autoconfigure.properties.PajamasJdbcProperties;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -62,9 +62,9 @@ import lombok.RequiredArgsConstructor;
 @ConditionalOnProperty(prefix = "io.github.rehyouka.jdbc", name = "enabled", havingValue = "true", matchIfMissing =
         true)
 @ConditionalOnMissingBean(annotation = WithoutDataSource.class)
-@EntityScan(basePackages = "${" + PajamasPropertyNames.BASE_PACKAGE_APP + "}")
-@EnableJpaRepositories(basePackages = "${" + PajamasPropertyNames.BASE_PACKAGE_APP + "}",
-        repositoryFactoryBeanClass = RepoFactoryBean.class)
+@EntityScan(basePackages = {"io.github.rehyouka.auth.entities", "${" + PajamasPropertyNames.BASE_PACKAGE_APP + "}"})
+@EnableJpaRepositories(basePackages = {"io.github.rehyouka.auth.repos",
+        "${" + PajamasPropertyNames.BASE_PACKAGE_APP + "}"}, repositoryFactoryBeanClass = RepoFactoryBean.class)
 @EnableJpaAuditing
 @EnableTransactionManagement(proxyTargetClass = true)
 @EnableConfigurationProperties(PajamasJdbcProperties.class)
@@ -83,7 +83,6 @@ public class PajamasJdbcAutoConfiguration {
                 .newBuilder()
                 .embeddedMode()
                 .workDir("db/" + appName)
-                .compatibilityMode("MYSQL")
                 .username(dataSource.getUsername())
                 .password(dataSource.getPassword())
                 .connectionTimeoutMs(dataSource.getConnectionTimeout().toMillis())
@@ -97,7 +96,7 @@ public class PajamasJdbcAutoConfiguration {
     @ConditionalOnMissingBean
     @Bean
     public AuditorAware<Long> pajamasUserAuditorAware() {
-        return new UserAuditorAware(()->this.properties.getJpa().getDefaultUserId());
+        return new UserAuditorAware(() -> this.properties.getJpa().getDefaultUserId());
     }
 
     @ConditionalOnProperty(prefix = "io.github.rehyouka.jdbc.tx", name = "enable-configurable-customizer",

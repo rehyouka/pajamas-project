@@ -35,7 +35,8 @@ import jakarta.annotation.Nonnull;
  * @since 2026/2/7
  */
 public final class MatcherUtil {
-    private MatcherUtil() {}
+    private MatcherUtil() {
+    }
 
     @Nonnull
     public static RequestMatcher of(@Nonnull HttpMethod httpMethod, @Nonnull String pattern) {
@@ -54,7 +55,7 @@ public final class MatcherUtil {
     }
 
     @Nonnull
-    public static List<? extends RequestMatcher> ofEndpoint(@Nonnull Endpoint endpoint) {
+    public static List<RequestMatcher> ofEndpoint(@Nonnull Endpoint endpoint) {
         if (StringUtils.isBlank(endpoint.getPattern()) || CollectionUtils.isEmpty(endpoint.getMethods())) {
             return Collections.emptyList();
         }

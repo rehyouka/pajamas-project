@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 
 import io.github.rehyouka.jdbc.api.AbstractEntity;
 import io.github.rehyouka.jdbc.api.Repo;
+import io.github.rehyouka.jdbc.ex.PajamasJpaDataException;
 import io.github.rehyouka.jdbc.ex.PajamasRepoConcurrentModifyException;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
