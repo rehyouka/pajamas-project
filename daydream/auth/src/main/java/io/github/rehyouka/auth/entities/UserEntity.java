@@ -22,6 +22,7 @@ import io.github.rehyouka.pillow.api.Sensitive;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -46,5 +47,6 @@ public class UserEntity extends AbstractEntity {
     private String email;
     private String avatar;
     @Sensitive
-    private Integer status;
+    @Builder.Default
+    private Integer status = 0;
 }

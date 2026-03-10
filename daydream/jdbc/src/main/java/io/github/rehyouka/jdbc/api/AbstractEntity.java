@@ -35,6 +35,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.Version;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -69,8 +70,10 @@ public abstract class AbstractEntity implements Serializable {
     @Sensitive
     private Long updateUserId;
     @Sensitive
-    private Long del;
+    @Builder.Default
+    private Long del = 0L;
     @Version
     @Sensitive
-    private Integer ver;
+    @Builder.Default
+    private Integer ver = 0;
 }
