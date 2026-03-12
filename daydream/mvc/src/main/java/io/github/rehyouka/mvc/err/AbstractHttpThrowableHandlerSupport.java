@@ -56,21 +56,22 @@ public abstract class AbstractHttpThrowableHandlerSupport implements Ordered {
      * @param request  request
      * @param response response
      * @param ex       ex
+     * @return handled handled
      * @author william
      * @since 2026/2/25
      */
-    protected void handle(HttpServletRequest request, HttpServletResponse response, Exception ex) {
+    protected boolean handle(HttpServletRequest request, HttpServletResponse response, Exception ex) {
         try {
             if (ex == null) {
                 throw new IllegalArgumentException("ex is required");
             }
             if (response.isCommitted()) {
                 log.warn("response had been committed", ex);
-                return;
+                return false;
             }
             Definition definition = tryParseDefinition(ex);
             if (definition == null) {
-                return;
+                return false;
             }
             response.setStatus(definition.code());
             response.setContentType(CONTENT_TYPE.toString());
@@ -84,6 +85,7 @@ public abstract class AbstractHttpThrowableHandlerSupport implements Ordered {
             log.error("HttpThrowable handling exception", anyEx);
             throw new HttpThrowableHandlingException(anyEx);
         }
+        return true;
     }
 
     @Nullable

@@ -47,7 +47,10 @@ public class HttpThrowableHandlerExceptionResolver extends AbstractHttpThrowable
     @Override
     public ModelAndView resolveException(HttpServletRequest request, HttpServletResponse response, Object handler,
                                          Exception ex) {
-        this.handle(request, response, ex);
+        if (!this.handle(request, response, ex)) {
+            // to next resolver
+            return null;
+        }
         return new ModelAndView();
     }
 }
