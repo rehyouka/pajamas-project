@@ -1,0 +1,104 @@
+{
+  "properties": [
+    {
+      "name": "io.github.rehyouka.log.appender.console.pattern",
+      "type": "java.lang.String",
+      "description": "Log pattern used by the console appender.",
+      "defaultValue": "[%d{yyyy-MM-dd HH:mm:ss}] [%thread] [%highlight(%level)] %cyan(%logger{50}:%L) - %msg%n"
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.console.charset",
+      "type": "java.lang.String",
+      "description": "Character encoding used by the console appender.",
+      "defaultValue": "UTF-8"
+    },
+
+    {
+      "name": "io.github.rehyouka.log.appender.rolling-file.pattern",
+      "type": "java.lang.String",
+      "description": "Log pattern used by the rolling file appender.",
+      "defaultValue": "[%d{yyyy-MM-dd HH:mm:ss}] [%thread] [%level] %logger{50}:%L - %msg%n"
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.rolling-file.charset",
+      "type": "java.lang.String",
+      "description": "Character encoding used by the rolling file appender.",
+      "defaultValue": "UTF-8"
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.rolling-file.file-name-pattern",
+      "type": "java.lang.String",
+      "description": "Directory or filename pattern used for rolling log files.",
+      "defaultValue": "./logs"
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.rolling-file.max-file-size",
+      "type": "java.lang.String",
+      "description": "Maximum size of a single rolling log file before rotation occurs.",
+      "defaultValue": "128MB"
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.rolling-file.max-history",
+      "type": "java.lang.Integer",
+      "description": "Maximum number of historical rolling log files to retain.",
+      "defaultValue": 30
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.rolling-file.total-size-cap",
+      "type": "java.lang.String",
+      "description": "Maximum total size allowed for all retained rolling log files.",
+      "defaultValue": "30GB"
+    },
+
+    {
+      "name": "io.github.rehyouka.log.appender.async.queue-size",
+      "type": "java.lang.Integer",
+      "description": "Queue capacity used by the asynchronous appender.",
+      "defaultValue": 256
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.async.never-block",
+      "type": "java.lang.Boolean",
+      "description": "Whether the asynchronous appender should avoid blocking when the queue is full.",
+      "defaultValue": false
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.async.discarding-threshold",
+      "type": "java.lang.Integer",
+      "description": "Threshold for discarding low-priority log events in the asynchronous appender.",
+      "defaultValue": 0
+    },
+
+    {
+      "name": "io.github.rehyouka.log.appender.cloud.mdc-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether MDC information should be included in cloud appender logs.",
+      "defaultValue": false
+    },
+
+    {
+      "name": "io.github.rehyouka.log.appender.async-cloud.queue-size",
+      "type": "java.lang.Integer",
+      "description": "Queue capacity used by the cloud asynchronous appender.",
+      "defaultValue": 8192
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.async-cloud.discarding-threshold",
+      "type": "java.lang.Integer",
+      "description": "Remaining queue capacity threshold that triggers discarding of non-ERROR log events.",
+      "defaultValue": 512
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.async-cloud.include-caller-data",
+      "type": "java.lang.Boolean",
+      "description": "Whether caller data should be included in cloud asynchronous log events.",
+      "defaultValue": false
+    },
+    {
+      "name": "io.github.rehyouka.log.appender.async-cloud.never-block",
+      "type": "java.lang.Boolean",
+      "description": "Whether the cloud asynchronous appender should avoid blocking when the queue is full.",
+      "defaultValue": true
+    }
+  ]
+}
