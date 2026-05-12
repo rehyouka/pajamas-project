@@ -19,15 +19,8 @@
     <include resource="logback/properties.xml"/>
 
     <appender name="APPENDER_CLOUD" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-            <providers>
-                <timestamp/>
-                <logLevel/>
-                <loggerName/>
-                <message/>
-                <mdc/>
-                <stackTrace/>
-            </providers>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdc>${APPENDER_CLOUD_MDC_ENABLED}</includeMdc>
         </encoder>
     </appender>
 

@@ -18,82 +18,88 @@
 <included>
     <springProperty
             name="CONSOLE_APPENDER_PATTERN"
-            source="io.github.rehyouka.log.consoleAppender.pattern"
+            source="io.github.rehyouka.log.appender.console.pattern"
             defaultValue="[%d{yyyy-MM-dd HH:mm:ss}] [%thread] [%highlight(%level)] %cyan(%logger{50}:%L) - %msg%n"/>
     <springProperty
             name="CONSOLE_APPENDER_CHARSET"
-            source="io.github.rehyouka.log.consoleAppender.charset"
+            source="io.github.rehyouka.log.appender.console.charset"
             defaultValue="UTF-8"
     />
 
     <springProperty
             name="ROLLING_FILE_APPENDER_PATTERN"
-            source="io.github.rehyouka.log.rollingFileAppender.pattern"
+            source="io.github.rehyouka.log.appender.rolling-file.pattern"
             defaultValue="[%d{yyyy-MM-dd HH:mm:ss}] [%thread] [%level] %logger{50}:%L - %msg%n"
     />
     <springProperty
             name="ROLLING_FILE_APPENDER_CHARSET"
-            source="io.github.rehyouka.log.rollingFileAppender.charset"
+            source="io.github.rehyouka.log.appender.rolling-file.charset"
             defaultValue="UTF-8"
     />
     <springProperty
             name="ROLLING_FILE_APPENDER_FILE_NAME_PATTERN"
-            source="io.github.rehyouka.log.rollingFileAppender.fileNamePattern"
+            source="io.github.rehyouka.log.appender.rolling-file.file-name-pattern"
             defaultValue="./logs"
     />
     <springProperty
             name="ROLLING_FILE_APPENDER_MAX_FILE_SIZE"
-            source="io.github.rehyouka.log.rollingFileAppender.maxFileSize"
+            source="io.github.rehyouka.log.appender.rolling-file.max-file-size"
             defaultValue="128MB"
     />
     <springProperty
             name="ROLLING_FILE_APPENDER_MAX_HISTORY"
-            source="io.github.rehyouka.log.rollingFileAppender.maxHistory"
+            source="io.github.rehyouka.log.appender.rolling-file.max-history"
             defaultValue="30"
     />
     <springProperty
             name="ROLLING_FILE_APPENDER_TOTAL_SIZE_CAP"
-            source="io.github.rehyouka.log.rollingFileAppender.totalSizeCap"
+            source="io.github.rehyouka.log.appender.rolling-file.total-size-cap"
             defaultValue="30GB"
     />
 
     <springProperty
             name="ASYNC_APPENDER_QUEUE_SIZE"
-            source="io.github.rehyouka.log.asyncAppender.queueSize"
+            source="io.github.rehyouka.log.appender.async.queue-size"
             defaultValue="256"
     />
     <!-- setting true may block the queue, when the size overflow -->
     <springProperty
             name="ASYNC_APPENDER_NEVER_BLOCK"
-            source="io.github.rehyouka.log.asyncAppender.neverBlock"
+            source="io.github.rehyouka.log.appender.async.never-block"
             defaultValue="false"
     />
     <!-- setting zero will not discard any log message, whenever -->
     <springProperty
             name="ASYNC_APPENDER_DISCARDING_THRESHOLD"
-            source="io.github.rehyouka.log.asyncAppender.discardingThreshold"
+            source="io.github.rehyouka.log.appender.async.discarding-threshold"
             defaultValue="0"
     />
 
     <springProperty
+            name="APPENDER_CLOUD_MDC_ENABLED"
+            source="io.github.rehyouka.log.appender.cloud.mdc-enabled"
+            defaultValue="false"
+    />
+
+    <springProperty
             name="APPENDER_CLOUD_ASYNC_QUEUE_SIZE"
-            source="io.github.rehyouka.log.asyncCloudAppender.queueSize"
+            source="io.github.rehyouka.log.appender.async-cloud.queue-size"
             defaultValue="8192"
     />
     <!-- When the remaining capacity <= 512, start discarding non-ERROR logs -->
     <springProperty
             name="APPENDER_CLOUD_ASYNC_DISCARDING_THRESHOLD"
-            source="io.github.rehyouka.log.asyncCloudAppender.discardingThreshold"
+            source="io.github.rehyouka.log.appender.async-cloud.discarding-threshold"
             defaultValue="512"
     />
     <springProperty
             name="APPENDER_CLOUD_ASYNC_INCLUDE_CALLER_DATA"
-            source="io.github.rehyouka.log.asyncCloudAppender.includeCallerData"
+            source="io.github.rehyouka.log.appender.async-cloud.include-caller-data"
             defaultValue="false"
     />
     <springProperty
             name="APPENDER_CLOUD_ASYNC_NEVER_BLOCK"
-            source="io.github.rehyouka.log.asyncCloudAppender.neverBlock"
+            source="io.github.rehyouka.log.appender.async-cloud.never-block"
             defaultValue="true"
     />
 </included>
