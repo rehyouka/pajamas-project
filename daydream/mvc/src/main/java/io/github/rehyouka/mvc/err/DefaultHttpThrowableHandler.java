@@ -18,12 +18,12 @@ package io.github.rehyouka.mvc.err;
 
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.Ordered;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import io.github.rehyouka.mvc.api.HttpThrowableHandler;
 import io.github.rehyouka.mvc.ex.HttpThrowableHandlingException;
 import io.github.rehyouka.pillow.api.HttpThrowable;
 import io.github.rehyouka.pillow.utils.FunctionUtil;
@@ -38,29 +38,17 @@ import lombok.extern.slf4j.Slf4j;
  * @since 2025/2/20
  */
 @Slf4j
-public abstract class AbstractHttpThrowableHandlerSupport implements Ordered {
+public class DefaultHttpThrowableHandler implements HttpThrowableHandler {
     private static final HttpStatus HTTP_STATUS_DEFAULT = HttpStatus.INTERNAL_SERVER_ERROR;
     protected static final MediaType CONTENT_TYPE = MediaType.TEXT_PLAIN;
     private final String defaultMessage;
 
-    protected AbstractHttpThrowableHandlerSupport(@Nullable String defaultMessage) {
+    public DefaultHttpThrowableHandler(@Nullable String defaultMessage) {
         this.defaultMessage = defaultMessage;
     }
 
     @Override
-    public int getOrder() {
-        return Ordered.HIGHEST_PRECEDENCE;
-    }
-
-    /**
-     * @param request  request
-     * @param response response
-     * @param ex       ex
-     * @return handled handled
-     * @author william
-     * @since 2026/2/25
-     */
-    protected boolean handle(HttpServletRequest request, HttpServletResponse response, Exception ex) {
+    public boolean handle(HttpServletRequest request, HttpServletResponse response, Exception ex) {
         try {
             if (ex == null) {
                 throw new IllegalArgumentException("ex is required");

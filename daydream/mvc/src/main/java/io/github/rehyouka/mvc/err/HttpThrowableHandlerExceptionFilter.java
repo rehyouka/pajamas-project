@@ -16,27 +16,24 @@
 
 package io.github.rehyouka.mvc.err;
 
-import org.springframework.core.Ordered;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-import jakarta.annotation.Nullable;
+import io.github.rehyouka.mvc.api.HttpThrowableHandler;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 
 /**
  * @author william
  * @since 2026/2/25
  */
-public class HttpThrowableHandlerExceptionFilter extends OncePerRequestFilter implements Ordered {
-    private final Support delegate;
-
-    public HttpThrowableHandlerExceptionFilter(@Nullable String defaultMessage) {
-        this.delegate = new Support(defaultMessage);
-    }
+@RequiredArgsConstructor
+public class HttpThrowableHandlerExceptionFilter extends OncePerRequestFilter {
+    private final HttpThrowableHandler handler;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -44,18 +41,7 @@ public class HttpThrowableHandlerExceptionFilter extends OncePerRequestFilter im
         try {
             filterChain.doFilter(request, response);
         } catch (Exception ex) {
-            this.delegate.handle(request, response, ex);
-        }
-    }
-
-    @Override
-    public int getOrder() {
-        return this.delegate.getOrder();
-    }
-
-    private static class Support extends AbstractHttpThrowableHandlerSupport {
-        private Support(@Nullable String defaultMessage) {
-            super(defaultMessage);
+            this.handler.handle(request, response, ex);
         }
     }
 }

@@ -46,6 +46,7 @@ public class PajamasMvcProperties {
 
     @Data
     public static class Error {
+        private boolean enableHandler = true;
         private boolean enableResolver = true;
         private boolean enableFilter = false;
         private String defaultMessage = "oops...contact to admin, plz.";
