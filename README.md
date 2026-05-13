@@ -28,7 +28,10 @@ parent                          -> The parent of other modules, which is also th
 │   └── strtmpl                 -> Inspiration come from JDK 21 StringTemplate, based on java.text.MessageFormat.
 ├── pillow                      -> The helper to coding is like a pillow to sleep, right?
 └── unpkg                       -> Something that doesn't exist in the jar package.
-    └── intellij
+    ├── imgs 
+    ├── intellij
+    ├── scripts
+    └── setups                  -> documents on environment setup
 ```
 
 ### References
@@ -36,5 +39,3 @@ parent                          -> The parent of other modules, which is also th
 - [Git Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0)
 
 - [IntelliJ IDEA - The IDE for Professional Development in Java and Kotlin](https://www.jetbrains.com/idea)
-
-- [Cursor - The AI Code Editor](https://www.cursor.com)

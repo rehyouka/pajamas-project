@@ -1,0 +1,16 @@
+loki:
+  serviceName: loki
+  servicePort: 3100
+
+config:
+  clients:
+    # Use the full svc DNS to avoid namespace issues
+    - url: http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push
+      # '1' is the default commonly used tenant in Loki
+      # Both Loki and Promtail have multi-tenancy enabled by default.
+      # Fix: level=error ts=2026-04-29T14:31:26.848996196Z caller=client.go:430 component=client host=loki.monitoring.svc.cluster.local:3100 msg="final error sending batch" status=401 tenant= error="server returned HTTP status 401 Unauthorized (401): no org id"
+      tenant_id: "1"
+
+  snippets:
+    pipelineStages:
+      - docker: {}

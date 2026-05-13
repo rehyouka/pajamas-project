@@ -1,0 +1,51 @@
+# simplest, most suitable for individual development
+deploymentMode: SingleBinary
+
+singleBinary:
+  # true: Data will not be lost when the Pod restarts (recommended)
+  # false: Memory-only/temporary disk (suitable for pure testing)
+  persistence:
+    enabled: true
+    size: 5Gi
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+loki:
+  # recommend for single mode
+  storage:
+    type: filesystem
+  schemaConfig:
+    configs:
+      - from: 2024-01-01
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+  compactor:
+    retention_enabled: true
+    # Fix: level=error ts=2026-04-28T13:58:00.395763709Z caller=main.go:79 msg="validating config" err="CONFIG ERROR: invalid compactor config: compactor.delete-request-store should be configured when retention is enabled"
+    delete_request_store: filesystem
+
+  limits_config:
+    retention_period: 168h
+    max_streams_per_user: 10000
+    max_line_size: 1MB
+  commonConfig:
+    # 3, by default
+    replication_factor: 1
+
+# Fix: Error: execution error at (loki/templates/validate.yaml:19:4): Cannot run scalable targets (backend, read, write) or distributed targets without an object storage backend.
+# Avoid triggering object storage verification
+backend:
+  replicas: 0
+read:
+  replicas: 0
+write:
+  replicas: 0
