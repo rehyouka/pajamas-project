@@ -24,11 +24,11 @@
     <parent>
         <groupId>io.github.rehyouka</groupId>
         <artifactId>parent</artifactId>
-        <version>2025</version>
+        <version>2026</version>
     </parent>
 
     <artifactId>bom</artifactId>
-    <version>2025</version>
+    <version>2026</version>
 
     <dependencyManagement>
         <dependencies>
@@ -36,37 +36,37 @@
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>captcha</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>ctx</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>jdbc</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>kv</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>mvc</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>strtmpl</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
             <dependency>
                 <groupId>io.github.rehyouka</groupId>
                 <artifactId>auth</artifactId>
-                <version>2025</version>
+                <version>2026</version>
             </dependency>
 
         </dependencies>

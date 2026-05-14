@@ -24,22 +24,22 @@
     <parent>
         <groupId>io.github.rehyouka</groupId>
         <artifactId>daydream</artifactId>
-        <version>2025</version>
+        <version>2026</version>
     </parent>
 
     <artifactId>auth</artifactId>
-    <version>2025</version>
+    <version>2026</version>
 
     <dependencies>
         <dependency>
             <groupId>io.github.rehyouka</groupId>
             <artifactId>jdbc</artifactId>
-            <version>2025</version>
+            <version>2026</version>
         </dependency>
         <dependency>
             <groupId>io.github.rehyouka</groupId>
             <artifactId>kv</artifactId>
-            <version>2025</version>
+            <version>2026</version>
         </dependency>
 
         <dependency>

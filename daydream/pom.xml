@@ -24,11 +24,11 @@
     <parent>
         <groupId>io.github.rehyouka</groupId>
         <artifactId>parent</artifactId>
-        <version>2025</version>
+        <version>2026</version>
     </parent>
 
     <artifactId>daydream</artifactId>
-    <version>2025</version>
+    <version>2026</version>
 
     <modules>
         <module>jdbc</module>
@@ -44,7 +44,7 @@
         <dependency>
             <groupId>io.github.rehyouka</groupId>
             <artifactId>pillow</artifactId>
-            <version>2025</version>
+            <version>2026</version>
         </dependency>
     </dependencies>
 </project>

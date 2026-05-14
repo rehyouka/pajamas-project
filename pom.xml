@@ -29,7 +29,7 @@
 
     <groupId>io.github.rehyouka</groupId>
     <artifactId>parent</artifactId>
-    <version>2025</version>
+    <version>2026</version>
 
     <modules>
         <module>pillow</module>
@@ -176,7 +176,7 @@
         <repository>
             <id>aliyun</id>
             <name>aliyun</name>
-            <url>http://maven.aliyun.com/nexus/content/groups/public/</url>
+            <url>https://maven.aliyun.com/nexus/content/groups/public/</url>
         </repository>
         <repository>
             <id>repo1</id>
@@ -189,5 +189,11 @@
             <url>https://repo.maven.apache.org/maven2</url>
         </repository>
     </repositories>
+
+    <scm>
+        <connection>scm:git:https://github.com/rehyouka/pajamas-project.git</connection>
+        <url>https://github.com/rehyouka/pajamas-project</url>
+        <tag>HEAD</tag>
+    </scm>
 
 </project>
