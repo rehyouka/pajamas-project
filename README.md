@@ -20,6 +20,7 @@ parent                          -> The parent of other modules, which is also th
 ├── bom                         -> It's all about the dependencies-management.
 ├── autoconfigure               -> Out of box = autoconfigure + daydream module.
 ├── daydream                    -> These modules can be practical or just for fun.
+│   ├── auth                    -> RBAC in Practice: Model & Database.
 │   ├── captcha                 -> A thin encapsulation for Google Kaptcha.
 │   ├── ctx                     -> Enhancements to Spring’s core capabilities, e.g. context, aop, bean, etc.
 │   ├── jdbc                    -> An embedded database and its transaction and jpa supports.

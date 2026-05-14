@@ -50,9 +50,15 @@ management:
 
 ---
 
-# Loki
+# Logs / App
 
-TODO
+- **ID** `13639`
+
+![variables_logs_app_dashboard_grafana.png](..%2Fimgs%2Fvariables_logs_app_dashboard_grafana.png)
+
+variable `app`
+
+![variable_app_logs_app_dashboard_grafana.png](..%2Fimgs%2Fvariable_app_logs_app_dashboard_grafana.png)
 
 ---
 
