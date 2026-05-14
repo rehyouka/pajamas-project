@@ -1,0 +1,28 @@
+image:
+  repository: otel/opentelemetry-collector-k8s
+
+mode: deployment
+
+resources:
+  limits:
+    memory: 256Mi
+    cpu: 500m
+  requests:
+    memory: 128Mi
+    cpu: 100m
+
+config:
+  receivers:
+    otlp:
+      protocols:
+        http: {}
+  exporters:
+    otlp:
+      endpoint: tempo.monitoring:4317
+      tls:
+        insecure: true
+  service:
+    pipelines:
+      traces:
+        receivers: [otlp]
+        exporters: [otlp]

@@ -31,7 +31,8 @@ parent                          -> The parent of other modules, which is also th
     ├── imgs 
     ├── intellij
     ├── scripts
-    └── setups                  -> documents on environment setup
+    ├── setups                  -> documents on environment setup
+    └── tutorials               -> documents on application building
 ```
 
 ### References

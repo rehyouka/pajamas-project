@@ -28,6 +28,12 @@ helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheu
 kubectl get pods -n monitoring -w
 ```
 
+servicemonitor install automatically as a Custom-Resource-Definition
+
+```shell
+kubectl get crd | findstr servicemonitor
+```
+
 # Ingress (Optional)
 
 ```shell
