@@ -29,9 +29,6 @@ parent                          -> The parent of other modules, which is also th
 │   └── strtmpl                 -> Inspiration come from JDK 21 StringTemplate, based on java.text.MessageFormat.
 ├── pillow                      -> The helper to coding is like a pillow to sleep, right?
 └── unpkg                       -> Something that doesn't exist in the jar package.
-    ├── imgs 
-    ├── intellij
-    ├── scripts
     ├── setups                  -> documents on environment setup
     └── tutorials               -> documents on application building
 ```

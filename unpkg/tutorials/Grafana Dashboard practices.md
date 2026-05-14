@@ -52,6 +52,10 @@ management:
 
 # Logs / App
 
+Do not forget to add the tenant ID to the header when creating a loki database.
+
+![loki_creation_datasource_grafana.png](..%2Fimgs%2Floki_creation_datasource_grafana.png)
+
 - **ID** `13639`
 
 ![variables_logs_app_dashboard_grafana.png](..%2Fimgs%2Fvariables_logs_app_dashboard_grafana.png)
