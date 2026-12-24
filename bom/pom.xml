@@ -68,6 +68,11 @@
                 <artifactId>auth</artifactId>
                 <version>2026</version>
             </dependency>
+            <dependency>
+                <groupId>io.github.rehyouka</groupId>
+                <artifactId>oss</artifactId>
+                <version>2026</version>
+            </dependency>
 
         </dependencies>
     </dependencyManagement>

@@ -38,6 +38,7 @@
         <module>ctx</module>
         <module>captcha</module>
         <module>auth</module>
+        <module>oss</module>
     </modules>
 
     <dependencies>
