@@ -20,14 +20,16 @@ CREATE SCHEMA PAJAMAS_OSS;
 -- create table objects
 create table PAJAMAS_OSS.T_OBJECTS
 (
-    ID             VARCHAR(36) 			 not null	default RANDOM_UUID(),
+    ID             BIGINT auto_increment,
     CREATE_USER_ID BIGINT                not null,
     CREATE_DATE    TIMESTAMP             not null,
     UPDATE_USER_ID BIGINT                not null,
     UPDATE_DATE    TIMESTAMP             not null,
     DEL            BIGINT                not null,
+    DEL_DATE       TIMESTAMP,
     VER            INTEGER               not null,
 
+    KEY            VARCHAR(36) 			 not null	default RANDOM_UUID(),
     NAME		   VARCHAR(256)	         not null,
     EXTENSION	   VARCHAR(16)	         ,
     SIZE		   BIGINT                not null,
@@ -35,9 +37,11 @@ create table PAJAMAS_OSS.T_OBJECTS
 --	GROUP_ID	   BIGINT                not null,
 --	ACCESS_CONTROL INT 					 not null,
 
-    constraint PK_T_OBJECTS_ID primary key (ID)
+    constraint PK_T_OBJECTS_ID primary key (ID),
+    constraint UK_T_OBJECTS_KEY unique (DEL, KEY)
 );
 comment on table PAJAMAS_OSS.T_OBJECTS is 'storage resource objects';
+comment on column PAJAMAS_OSS.T_OBJECTS.KEY is 'unique identifier of object';
 comment on column PAJAMAS_OSS.T_OBJECTS.NAME is 'object name without extension';
 comment on column PAJAMAS_OSS.T_OBJECTS.EXTENSION is 'object extension';
 comment on column PAJAMAS_OSS.T_OBJECTS.SIZE is 'object size';

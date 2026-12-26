@@ -20,17 +20,23 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import io.github.rehyouka.oss.entities.ObjectEntity;
+import io.github.rehyouka.oss.ex.PajamasOssCreationException;
+import io.github.rehyouka.oss.ex.PajamasOssNotFoundException;
+import io.github.rehyouka.oss.ex.PajamasOssUpdateException;
+import jakarta.annotation.Nullable;
 
 /**
  * @author william
  * @since 2026/12/24
  */
 public interface ObjectStorage {
-    ObjectEntity save(String id, InputStream inputStream) throws IOException;
+    ObjectEntity save(String key, InputStream inputStream) throws IOException,
+            PajamasOssNotFoundException, PajamasOssCreationException, PajamasOssUpdateException;
 
-    InputStream get(String id) throws IOException;
+    @Nullable
+    InputStream get(String key) throws IOException;
 
-    ObjectEntity remove(String id) throws IOException;
+    ObjectEntity remove(String key) throws IOException, PajamasOssNotFoundException;
 
-    boolean exists(String id) throws IOException;
+    boolean exists(String key) throws IOException;
 }

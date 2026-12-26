@@ -16,41 +16,63 @@
 
 package io.github.rehyouka.oss.storages;
 
+import org.springframework.http.HttpStatus;
+
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
-import io.github.rehyouka.oss.api.ObjectStorage;
 import io.github.rehyouka.oss.entities.ObjectEntity;
-import lombok.RequiredArgsConstructor;
+import io.github.rehyouka.oss.ex.PajamasOssCreationException;
+import io.github.rehyouka.oss.ex.PajamasOssStorageInitializationException;
+import io.github.rehyouka.oss.ex.PajamasOssUpdateException;
+import io.github.rehyouka.oss.repos.ObjectsRepo;
 
 /**
  * @author william
  * @since 2026/12/24
  */
-@RequiredArgsConstructor
-public class LocalObjectStorage implements ObjectStorage {
+public class LocalObjectStorage extends AbstractObjectStorage {
     private final Path root;
 
+    public LocalObjectStorage(ObjectsRepo repo, Path root) throws PajamasOssStorageInitializationException {
+        super(repo);
+        this.root = Objects.requireNonNull(root).toAbsolutePath().normalize();
+        try {
+            Files.createDirectories(this.root);
+        } catch (IOException ioe) {
+            throw new PajamasOssStorageInitializationException(ioe);
+        }
+    }
+
     @Override
-    public ObjectEntity save(String id, InputStream inputStream) throws IOException {
+    protected ObjectEntity doCreate(InputStream inputStream) throws IOException, PajamasOssCreationException {
+        if (inputStream == null) {
+            throw new PajamasOssCreationException(HttpStatus.BAD_REQUEST, "inputStream is required.");
+        }
         return null;
     }
 
     @Override
-    public InputStream get(String id) throws IOException {
+    protected ObjectEntity doUpdate(ObjectEntity entity, InputStream inputStream) throws IOException,
+            PajamasOssUpdateException {
         return null;
     }
 
     @Override
-    public ObjectEntity remove(String id) throws IOException {
+    protected InputStream doGet(ObjectEntity entity) throws IOException {
         return null;
     }
 
     @Override
-    public boolean exists(String id) throws IOException {
+    protected void doRemove(ObjectEntity entity) throws IOException {
+
+    }
+
+    @Override
+    protected boolean doExists(ObjectEntity entity) throws IOException {
         return false;
     }
-
-
 }

@@ -28,4 +28,5 @@ import io.github.rehyouka.oss.entities.ObjectEntity;
  */
 @Repository
 public interface ObjectsRepo extends Repo<ObjectEntity> {
+    ObjectEntity findByKey(String key);
 }

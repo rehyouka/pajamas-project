@@ -17,11 +17,7 @@
 package io.github.rehyouka.oss.entities;
 
 import io.github.rehyouka.jdbc.api.AbstractEntity;
-import io.github.rehyouka.pillow.api.Sensitive;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -41,10 +37,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @Data
 public class ObjectEntity extends AbstractEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Sensitive
-    private String id;
+    private String key;
     private String name;
     private String extension;
     private Long size;

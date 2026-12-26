@@ -26,8 +26,11 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 
+import io.github.rehyouka.jdbc.ex.PajamasEntitySoftDeletionException;
+import io.github.rehyouka.jdbc.ex.PajamasRepoConcurrentModifyException;
 import io.github.rehyouka.jdbc.jpa.PrePersistEntityListener;
 import io.github.rehyouka.pillow.api.Sensitive;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -71,9 +74,31 @@ public abstract class AbstractEntity implements Serializable {
     private Long updateUserId;
     @Sensitive
     @Builder.Default
-    private Long del = 0L;
+    private Long del = PrePersistEntityListener.DEL_DEFAULT;
+    @Sensitive
+    @Builder.Default
+    private Date delDate;
     @Version
     @Sensitive
     @Builder.Default
-    private Integer ver = 0;
+    private Integer ver = PrePersistEntityListener.VER_DEFAULT;
+
+    public void deleteSoftly(@Nullable Date delDate) {
+        if (this.id == null) {
+            throw PajamasEntitySoftDeletionException.idRequired();
+        }
+        if (this.del != 0L) {
+            throw new PajamasRepoConcurrentModifyException("");
+        }
+        this.setDel(this.id);
+        this.setDelDate(delDate != null ? delDate : new Date());
+    }
+
+    public void deleteSoftly() {
+        this.deleteSoftly(null);
+    }
+
+    public boolean isActive() {
+        return this.id != null && this.del == 0L;
+    }
 }

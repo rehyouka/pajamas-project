@@ -18,7 +18,6 @@ package io.github.rehyouka.jdbc.jpa;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
-
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.support.JpaEntityInformation;
 import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
@@ -78,7 +77,7 @@ public class RepoImpl<T extends AbstractEntity> extends SimpleJpaRepository<T, L
             }
         }
 
-        entity.setDel(id);
+        entity.deleteSoftly();
         T res = this.save(entity);
         if (!id.equals(res.getDel())) {
             throw new PajamasRepoConcurrentModifyException("deleteByIdSoftly.entity deletes fail(id!=del), id:" + id);
