@@ -29,7 +29,6 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -101,10 +100,9 @@ public class PajamasMvcAutoConfiguration implements WebMvcConfigurer {
 
     @ConditionalOnProperty(prefix = "io.github.rehyouka.mvc.error", name = "enable-resolver", havingValue = "true",
             matchIfMissing = true)
-    @Order(Ordered.HIGHEST_PRECEDENCE)
     @Bean
     public HandlerExceptionResolver pajamasHandlerExceptionResolver(HttpThrowableHandler handler) {
-        return new HttpThrowableHandlerExceptionResolver(handler);
+        return new HttpThrowableHandlerExceptionResolver(handler, Ordered.HIGHEST_PRECEDENCE);
     }
 
     @ConditionalOnProperty(prefix = "io.github.rehyouka.mvc.error", name = "enable-filter", havingValue = "true")

@@ -16,13 +16,11 @@
 
 package io.github.rehyouka.captcha.ex;
 
-import jakarta.servlet.ServletException;
-
 /**
  * @author william
  * @since 8/9/2024
  */
-public class CaptchaSessionException extends ServletException implements CaptchaServerThrowable {
+public class CaptchaSessionException extends AbstractCaptchaServerException {
     public CaptchaSessionException(String message) {
         super(message);
     }

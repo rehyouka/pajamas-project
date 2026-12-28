@@ -22,8 +22,8 @@ import java.io.IOException;
  * @author william
  * @since 2025/1/22
  */
-public class CaptchaIoException extends RuntimeException implements CaptchaServerThrowable {
-    public CaptchaIoException(String message, IOException cause) {
+public class CaptchaIOException extends AbstractCaptchaServerException {
+    public CaptchaIOException(String message, IOException cause) {
         super(message, cause);
     }
 }

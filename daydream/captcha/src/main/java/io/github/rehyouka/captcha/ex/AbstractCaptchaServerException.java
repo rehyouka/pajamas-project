@@ -17,12 +17,18 @@
 package io.github.rehyouka.captcha.ex;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
+
+import io.github.rehyouka.pillow.ex.AbstractHttpRuntimeException;
 
 /**
  * @author william
  * @since 2025/1/24
  */
-@ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-interface CaptchaServerThrowable extends CaptchaThrowable {
+abstract class AbstractCaptchaServerException extends AbstractHttpRuntimeException implements CaptchaThrowable {
+    AbstractCaptchaServerException(String message, Throwable cause) {
+        super(HttpStatus.INTERNAL_SERVER_ERROR, message, cause);
+    }
+    AbstractCaptchaServerException(String message) {
+        this(message, null);
+    }
 }

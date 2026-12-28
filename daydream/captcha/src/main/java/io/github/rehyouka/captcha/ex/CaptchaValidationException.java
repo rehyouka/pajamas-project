@@ -20,7 +20,7 @@ package io.github.rehyouka.captcha.ex;
  * @author william
  * @since 8/9/2024
  */
-public class CaptchaValidationException extends RuntimeException implements CaptchaRequestThrowable {
+public class CaptchaValidationException extends AbstractCaptchaRequestException {
     public CaptchaValidationException(String message) {
         super(message);
     }

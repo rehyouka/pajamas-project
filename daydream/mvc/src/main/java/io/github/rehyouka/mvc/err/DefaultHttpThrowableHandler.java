@@ -18,15 +18,12 @@ package io.github.rehyouka.mvc.err;
 
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
 import io.github.rehyouka.mvc.api.HttpThrowableHandler;
 import io.github.rehyouka.mvc.ex.HttpThrowableHandlingException;
 import io.github.rehyouka.pillow.api.HttpThrowable;
-import io.github.rehyouka.pillow.utils.FunctionUtil;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.servlet.http.HttpServletRequest;
@@ -80,28 +77,15 @@ public class DefaultHttpThrowableHandler implements HttpThrowableHandler {
     private Definition tryParseDefinition(@Nonnull Throwable ex) {
         Definition definition = null;
         if (ex instanceof HttpThrowable httpThrowable) {
-            HttpStatus httpStatus = this.tryExtractAnnotation(httpThrowable);
-            int code = ObjectUtils.firstNonNull(
-                    httpThrowable.getCode(),
-                    FunctionUtil.applyIfNonnull(httpStatus, HttpStatus::value),
-                    HTTP_STATUS_DEFAULT.value()
-            );
+            int code = ObjectUtils.firstNonNull(httpThrowable.getCode(), HTTP_STATUS_DEFAULT.value());
             String message = StringUtils.firstNonBlank(
                     httpThrowable.getMessage(),
-                    FunctionUtil.applyIfNonnull(httpStatus, HttpStatus::getReasonPhrase),
                     this.defaultMessage,
                     HTTP_STATUS_DEFAULT.getReasonPhrase()
             );
             definition = new Definition(code, message);
         }
         return definition;
-    }
-
-    @Nullable
-    private HttpStatus tryExtractAnnotation(@Nonnull HttpThrowable httpThrowable) {
-        ResponseStatus annotation = AnnotatedElementUtils.getMergedAnnotation(httpThrowable.getClass(),
-                ResponseStatus.class);
-        return FunctionUtil.applyIfNonnull(annotation, ResponseStatus::value);
     }
 
     private record Definition(int code, String message) {

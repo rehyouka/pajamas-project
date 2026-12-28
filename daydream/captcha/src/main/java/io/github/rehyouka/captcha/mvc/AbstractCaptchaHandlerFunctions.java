@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import io.github.rehyouka.captcha.api.CaptchaEndpointSupport;
 import io.github.rehyouka.captcha.ex.CaptchaArgumentException;
+import io.github.rehyouka.captcha.ex.CaptchaSessionException;
 import io.github.rehyouka.captcha.ex.CaptchaValidationException;
 import io.github.rehyouka.captcha.experimental.CaptchaFingerprint;
 import io.github.rehyouka.captcha.utils.ServletUtil;
@@ -85,7 +86,7 @@ public abstract class AbstractCaptchaHandlerFunctions extends CaptchaEndpointSup
         log.trace("fingerprintId: [{}], input :[{}], optionalFingerprint.isPresent:[{}]", fingerprintId, input,
                 optionalFingerprint.isPresent());
         if (optionalFingerprint.isEmpty()) {
-            throw new CaptchaArgumentException("captcha fingerprint cannot be found.");
+            throw new CaptchaSessionException("captcha fingerprint cannot be found.");
         }
 
         boolean done = false;

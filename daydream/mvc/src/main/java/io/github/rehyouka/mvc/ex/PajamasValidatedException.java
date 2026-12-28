@@ -19,7 +19,6 @@ package io.github.rehyouka.mvc.ex;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.io.Serial;
 import java.util.Objects;
@@ -37,7 +36,6 @@ import jakarta.validation.ConstraintViolation;
  * <p>
  * avoid to wrap {@code UndeclaredThrowableException}, define as runtime exception
  */
-@ResponseStatus(HttpStatus.BAD_REQUEST)
 public class PajamasValidatedException extends AbstractHttpRuntimeException {
     @Serial
     private static final long serialVersionUID = -9162851423998893716L;

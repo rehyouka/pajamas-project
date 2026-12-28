@@ -16,6 +16,8 @@
 
 package io.github.rehyouka.mvc.err;
 
+import org.apache.commons.lang3.ObjectUtils;
+import org.springframework.core.Ordered;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.annotation.ResponseStatusExceptionResolver;
@@ -30,8 +32,9 @@ import lombok.RequiredArgsConstructor;
  * @since 2025/2/18
  */
 @RequiredArgsConstructor
-public class HttpThrowableHandlerExceptionResolver implements HandlerExceptionResolver {
+public class HttpThrowableHandlerExceptionResolver implements HandlerExceptionResolver, Ordered {
     private final HttpThrowableHandler handler;
+    private final Integer order;
 
     /**
      * @param request  request
@@ -51,5 +54,10 @@ public class HttpThrowableHandlerExceptionResolver implements HandlerExceptionRe
             return null;
         }
         return new ModelAndView();
+    }
+
+    @Override
+    public int getOrder() {
+        return ObjectUtils.firstNonNull(this.order, Ordered.HIGHEST_PRECEDENCE);
     }
 }

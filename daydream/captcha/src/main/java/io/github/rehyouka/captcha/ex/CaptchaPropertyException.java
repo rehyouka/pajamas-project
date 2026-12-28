@@ -20,7 +20,7 @@ package io.github.rehyouka.captcha.ex;
  * @author william
  * @since 8/9/2024
  */
-public class CaptchaPropertyException extends RuntimeException implements CaptchaServerThrowable {
+public class CaptchaPropertyException extends AbstractCaptchaServerException {
     public CaptchaPropertyException(String message, Throwable cause) {
         super(message, cause);
     }

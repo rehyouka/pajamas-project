@@ -17,12 +17,15 @@
 package io.github.rehyouka.captcha.ex;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
+
+import io.github.rehyouka.pillow.ex.AbstractHttpRuntimeException;
 
 /**
  * @author william
  * @since 2025/1/24
  */
-@ResponseStatus(HttpStatus.BAD_REQUEST)
-interface CaptchaRequestThrowable extends CaptchaThrowable {
+abstract class AbstractCaptchaRequestException extends AbstractHttpRuntimeException implements CaptchaThrowable {
+    AbstractCaptchaRequestException(String message) {
+        super(HttpStatus.BAD_REQUEST, message);
+    }
 }

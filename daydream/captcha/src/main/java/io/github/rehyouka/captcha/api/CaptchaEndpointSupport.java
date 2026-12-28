@@ -29,7 +29,7 @@ import java.util.UUID;
 
 import javax.imageio.ImageIO;
 
-import io.github.rehyouka.captcha.ex.CaptchaIoException;
+import io.github.rehyouka.captcha.ex.CaptchaIOException;
 import io.github.rehyouka.captcha.experimental.CaptchaFingerprint;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.PostConstruct;
@@ -82,7 +82,7 @@ public abstract class CaptchaEndpointSupport {
             this.puzzle2OutputStream(puzzle, os);
             return os.toByteArray();
         } catch (IOException ex) {
-            throw new CaptchaIoException("I/O Error thrown as creating image.", ex);
+            throw new CaptchaIOException("I/O Error thrown as creating image.", ex);
         }
     }
 
