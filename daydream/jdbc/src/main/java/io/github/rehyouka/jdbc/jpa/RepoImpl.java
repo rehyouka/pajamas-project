@@ -84,7 +84,7 @@ public class RepoImpl<T extends AbstractEntity> extends SimpleJpaRepository<T, L
             }
         }
 
-        entity.setDel(id);
+        entity.delete();
         T res = this.save(entity);
         if (!id.equals(res.getDel())) {
             throw new EntityDeletionFailureException("deleteByIdSoftly.entity deletes fail(id!=del), id:" + id);
@@ -121,7 +121,7 @@ public class RepoImpl<T extends AbstractEntity> extends SimpleJpaRepository<T, L
         entities = entities
                 .stream()
                 .filter(Objects::nonNull)
-                .peek(entity -> entity.setDel(entity.getId()))
+                .peek(AbstractEntity::delete)
                 .collect(Collectors.toList());
         entities = this.saveAll(entities);
         boolean delAnyNeId = entities

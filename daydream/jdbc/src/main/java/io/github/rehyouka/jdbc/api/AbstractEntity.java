@@ -72,8 +72,15 @@ public abstract class AbstractEntity implements Serializable {
     @Sensitive
     @Builder.Default
     private Long del = 0L;
+    @Sensitive
+    private Date delDate;
     @Version
     @Sensitive
     @Builder.Default
     private Integer ver = 0;
+
+    public void delete() {
+        this.del = this.id;
+        this.delDate = new Date();
+    }
 }
