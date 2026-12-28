@@ -22,7 +22,9 @@ import org.springframework.data.repository.NoRepositoryBean;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
+import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
 /**
@@ -33,7 +35,16 @@ import jakarta.annotation.Nullable;
 public interface Repo<T extends AbstractEntity> extends JpaRepository<T, Long>, JpaSpecificationExecutor<T> {
     /**
      * @param id id
-     * @return int
+     * @return java.util.Optional<T>
+     * @author william
+     * @since 2026/12/28
+     */
+    @Nonnull
+    Optional<T> findActiveEntityById(@Nullable Long id);
+
+    /**
+     * @param id id
+     * @return int affect-row(0/1)
      * @author william
      * @since 2024/1/21
      */
@@ -41,7 +52,7 @@ public interface Repo<T extends AbstractEntity> extends JpaRepository<T, Long>, 
 
     /**
      * @param ids ids
-     * @return int
+     * @return int affect-row(0/n)
      * @author william
      * @since 2024/1/21
      */
@@ -52,6 +63,7 @@ public interface Repo<T extends AbstractEntity> extends JpaRepository<T, Long>, 
      * @author william
      * @since 2024/12/4
      */
+    @Nonnull
     List<T> findAllActiveRecords();
 
     /**
@@ -60,5 +72,6 @@ public interface Repo<T extends AbstractEntity> extends JpaRepository<T, Long>, 
      * @author william
      * @since 2024/12/4
      */
+    @Nonnull
     List<T> findAllActiveRecordsByIds(@Nullable Collection<Long> ids);
 }
