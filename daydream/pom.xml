@@ -38,6 +38,7 @@
         <module>ctx</module>
         <module>captcha</module>
         <module>auth</module>
+        <module>scheduling</module>
     </modules>
 
     <dependencies>
