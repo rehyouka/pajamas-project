@@ -17,12 +17,12 @@
 package io.github.rehyouka.scheduling.api;
 
 import java.util.Collection;
+import java.util.Objects;
+import java.util.function.Function;
 
-import io.github.rehyouka.scheduling.commands.AbstractTaskCommand;
-import io.github.rehyouka.scheduling.ex.InvalidParamException;
 import io.github.rehyouka.scheduling.ex.RegisterFailureException;
+import io.github.rehyouka.scheduling.ex.RegistrarRefreshException;
 import io.github.rehyouka.scheduling.ex.UnregisterFailureException;
-import io.github.rehyouka.scheduling.params.AbstractTaskParam;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
@@ -31,12 +31,15 @@ import jakarta.annotation.Nullable;
  * @since 2026/12/29
  */
 public interface TaskRegistrar {
-    void refresh(@Nonnull Collection<Registry> updatedRegistries) throws InvalidParamException;
+    void refresh(@Nonnull Collection<Registry> updatedRegistries) throws RegistrarRefreshException;
 
     void register(@Nonnull Collection<Registry> activeRegistries) throws RegisterFailureException;
 
     void unregister(@Nonnull Collection<Registry> inactiveRegistries) throws UnregisterFailureException;
 
-    record Registry(@Nullable TaskParam param, @Nullable TaskCommand<? extends TaskParam, ? extends TaskResult> command) {
+    record Registry(@Nullable TaskParam param,
+                    @Nullable TaskCommand<? extends TaskParam, ? extends TaskResult> command) {
+        public static Function<Registry, String> EXTRACTOR_KEY =
+                registry -> Objects.requireNonNull(registry.param()).getTaskId();
     }
 }

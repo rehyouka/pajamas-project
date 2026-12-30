@@ -21,4 +21,5 @@ package io.github.rehyouka.scheduling.api;
  * @since 2026/12/29
  */
 public interface TaskParam {
+    String getTaskId();
 }

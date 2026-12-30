@@ -22,8 +22,12 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Collection;
 import java.util.Collections;
 
+import io.github.rehyouka.pillow.collections.CollectionOperators;
 import io.github.rehyouka.scheduling.api.TaskRegistrar;
 import io.github.rehyouka.scheduling.ex.InvalidParamException;
+import io.github.rehyouka.scheduling.ex.RegisterFailureException;
+import io.github.rehyouka.scheduling.ex.RegistrarRefreshException;
+import io.github.rehyouka.scheduling.ex.UnregisterFailureException;
 import io.github.rehyouka.scheduling.params.AbstractTaskParam;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -38,23 +42,44 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
     private Collection<Registry> registries;
 
     @Override
-    public void refresh(@Nullable Collection<Registry> registries) throws InvalidParamException {
+    public void refresh(@Nullable Collection<Registry> registries) throws RegistrarRefreshException {
         log.debug("AbstractTaskRegistrar.refresh() beginning.");
 
-        Collection<Registry> previousRegistries = this.assertRegistries(this.registries);
-        Collection<Registry> updatedRegistries = this.assertRegistries(registries);
+        Collection<Registry> previousRegistries = null;
+        Collection<Registry> updatedRegistries = null;
+        try {
+            previousRegistries = this.assertRegistries(this.registries);
+            updatedRegistries = this.assertRegistries(registries);
+        } catch (InvalidParamException ipe) {
+            throw new RegistrarRefreshException(ipe);
+        }
         log.trace("previousRegistries is " + previousRegistries + "; updatedRegistries is " + updatedRegistries);
 
         Diff diff = this.computeDiff(previousRegistries, updatedRegistries);
         log.trace("diff is " + diff);
 
-        if (CollectionUtils.isNotEmpty(diff.inactiveRegistries())) {
+        Collection<Registry> inactiveRegistries = diff.inactiveRegistries();
+        if (CollectionUtils.isNotEmpty(inactiveRegistries)) {
             log.trace("start to unregister");
-            this.unregister(diff.inactiveRegistries());
+            try {
+                this.unregister(inactiveRegistries);
+            } catch (UnregisterFailureException ufe) {
+                if (!this.fallbackUnregister(inactiveRegistries, ufe)) {
+                    throw new RegistrarRefreshException(ufe);
+                }
+            }
         }
-        if (CollectionUtils.isNotEmpty(diff.activeRegistries())) {
+
+        Collection<Registry> activeRegistries = diff.activeRegistries();
+        if (CollectionUtils.isNotEmpty(activeRegistries)) {
             log.trace("start to register");
-            this.register(diff.activeRegistries());
+            try {
+                this.register(activeRegistries);
+            } catch (RegisterFailureException rfe) {
+                if (!this.fallbackRegister(activeRegistries, rfe)) {
+                    throw new RegistrarRefreshException(rfe);
+                }
+            }
         }
 
         this.registries = updatedRegistries;
@@ -64,7 +89,11 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
     @Nonnull
     private Diff computeDiff(@Nonnull Collection<Registry> previousRegistries,
                              @Nonnull Collection<Registry> updatedRegistries) {
-
+        Collection<Registry> inactiveRegistries = CollectionOperators.difference(previousRegistries,
+                updatedRegistries, Registry.EXTRACTOR_KEY);
+        Collection<Registry> activeRegistries = CollectionOperators.difference(updatedRegistries, previousRegistries,
+                Registry.EXTRACTOR_KEY);
+        return new Diff(activeRegistries, inactiveRegistries);
     }
 
     protected record Diff(@Nonnull Collection<Registry> activeRegistries,
@@ -94,5 +123,15 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
             }
         }
         return registries;
+    }
+
+    protected boolean fallbackUnregister(@Nonnull Collection<Registry> inactiveRegistries,
+                                         @Nonnull UnregisterFailureException ufe) {
+        return false;
+    }
+
+    protected boolean fallbackRegister(@Nonnull Collection<Registry> activeRegistries,
+                                       @Nonnull RegisterFailureException rfe) {
+        return false;
     }
 }

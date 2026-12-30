@@ -23,7 +23,6 @@ import org.springframework.scheduling.Trigger;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ScheduledFuture;
 
@@ -33,7 +32,7 @@ import io.github.rehyouka.scheduling.ex.UnregisterFailureException;
 import io.github.rehyouka.scheduling.params.AbstractTaskParam;
 import io.github.rehyouka.scheduling.results.AbstractTaskResult;
 import jakarta.annotation.Nonnull;
-import lombok.RequiredArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -41,16 +40,19 @@ import lombok.extern.slf4j.Slf4j;
  * @since 2026/12/29
  */
 @Slf4j
-@RequiredArgsConstructor
-public class SimpleTaskRegistrar extends AbstractTaskRegistrar {
+public class SpringTaskRegistrar extends AbstractTaskRegistrar {
     private final TaskScheduler scheduler;
-    private final Map<String, ? extends AbstractTaskCommand<?, ?>> commandBeans;
     private final boolean interruptOnUnregister;
-    private Collection<RegisteredTask> registeredTasks;
+    private final Collection<RegisteredTask> registeredTasks;
+
+    public SpringTaskRegistrar(TaskScheduler scheduler, Boolean interruptOnUnregister) {
+        this.scheduler = Objects.requireNonNull(scheduler);
+        this.interruptOnUnregister = Objects.requireNonNull(interruptOnUnregister);
+        this.registeredTasks = new ArrayList<>();
+    }
 
     @Override
     public void register(@Nonnull Collection<Registry> activeRegistries) throws RegisterFailureException {
-        this.registeredTasks = new ArrayList<>();
         try {
             for (Registry registry : activeRegistries) {
                 AbstractTaskParam param = (AbstractTaskParam) Objects.requireNonNull(registry.param());
@@ -63,7 +65,7 @@ public class SimpleTaskRegistrar extends AbstractTaskRegistrar {
                 if (future == null) {
                     throw new IllegalStateException("Failed to schedule task(param is " + param + ")");
                 }
-                this.registeredTasks.add(new RegisteredTask(param, future));
+                this.registeredTasks.add(new RegisteredTask(param.getTaskId(), future));
                 log.trace("registered task(param is " + param + ")");
             }
         } catch (Exception ex) {
@@ -84,16 +86,34 @@ public class SimpleTaskRegistrar extends AbstractTaskRegistrar {
             @SuppressWarnings("unchecked") AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult> command =
                     (AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult>) Objects.requireNonNull(registry.command());
 
-            RegisteredTask task =
-                    this.registeredTasks.stream().filter(aTask -> StringUtils.equals(aTask.param().getTaskId(),
-                            param.getTaskId())).findFirst().orElseThrow(() -> new UnregisterFailureException("task " +
-                            "cannot found by param.id, param is " + param));
+            String taskId = param.getTaskId();
+            RegisteredTask task = this.registeredTasks.stream().filter(aTask -> StringUtils.equals(aTask.taskId(),
+                    taskId)).findFirst().orElseThrow(() -> new UnregisterFailureException("task cannot found by " +
+                    "taskId(" + taskId + ")"));
 
-            task.future.cancel(this.interruptOnUnregister);
-            log.trace("unregistered task(param is " + param + ")");
+            task.future().cancel(this.interruptOnUnregister);
+            log.trace("unregistered task(id is " + taskId + ")");
+        }
+        this.registeredTasks.clear();
+    }
+
+    private void unregisterAll() {
+        if (CollectionUtils.isNotEmpty(this.registeredTasks)) {
+            for (RegisteredTask task : this.registeredTasks) {
+                task.future().cancel(this.interruptOnUnregister);
+                log.trace("unregisterAll task(id is " + task.taskId() + ")");
+            }
+            this.registeredTasks.clear();
         }
     }
 
-    private record RegisteredTask(@Nonnull AbstractTaskParam param, @Nonnull ScheduledFuture<?> future) {
+    @Override
+    protected boolean fallbackRegister(@Nonnull Collection<Registry> activeRegistries,
+                                       @Nonnull RegisterFailureException rfe) {
+        this.unregisterAll();
+        return false;
+    }
+
+    private record RegisteredTask(@NotBlank String taskId, @Nonnull ScheduledFuture<?> future) {
     }
 }
