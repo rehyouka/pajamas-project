@@ -49,9 +49,11 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
         log.trace("diff is " + diff);
 
         if (CollectionUtils.isNotEmpty(diff.inactiveRegistries())) {
+            log.trace("start to unregister");
             this.unregister(diff.inactiveRegistries());
         }
         if (CollectionUtils.isNotEmpty(diff.activeRegistries())) {
+            log.trace("start to register");
             this.register(diff.activeRegistries());
         }
 
@@ -60,8 +62,10 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
     }
 
     @Nonnull
-    protected abstract Diff computeDiff(@Nonnull Collection<Registry> previousRegistries,
-                                        @Nonnull Collection<Registry> updatedRegistries);
+    private Diff computeDiff(@Nonnull Collection<Registry> previousRegistries,
+                             @Nonnull Collection<Registry> updatedRegistries) {
+
+    }
 
     protected record Diff(@Nonnull Collection<Registry> activeRegistries,
                           @Nonnull Collection<Registry> inactiveRegistries) {
@@ -81,7 +85,7 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
             if (registry.command() == null) {
                 throw new InvalidParamException("registry.command is required.");
             }
-            AbstractTaskParam param = registry.param();
+            AbstractTaskParam param = (AbstractTaskParam) registry.param();
             if (StringUtils.isBlank(param.getTaskId())) {
                 throw new InvalidParamException("registry.param.id is required.");
             }
