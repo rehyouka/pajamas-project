@@ -20,6 +20,8 @@ import java.util.Collection;
 
 import io.github.rehyouka.scheduling.commands.AbstractTaskCommand;
 import io.github.rehyouka.scheduling.ex.InvalidParamException;
+import io.github.rehyouka.scheduling.ex.RegisterFailureException;
+import io.github.rehyouka.scheduling.ex.UnregisterFailureException;
 import io.github.rehyouka.scheduling.params.AbstractTaskParam;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -31,10 +33,10 @@ import jakarta.annotation.Nullable;
 public interface TaskRegistrar {
     void refresh(@Nonnull Collection<Registry> updatedRegistries) throws InvalidParamException;
 
-    void register(@Nonnull Collection<Registry> activeRegistries);
+    void register(@Nonnull Collection<Registry> activeRegistries) throws RegisterFailureException;
 
-    void unregister(@Nonnull Collection<Registry> inactiveRegistries);
+    void unregister(@Nonnull Collection<Registry> inactiveRegistries) throws UnregisterFailureException;
 
-    record Registry(@Nullable AbstractTaskParam param, @Nullable AbstractTaskCommand<?, ?> command) {
+    record Registry(@Nullable TaskParam param, @Nullable TaskCommand<? extends TaskParam, ? extends TaskResult> command) {
     }
 }
