@@ -16,26 +16,25 @@
 
 package io.github.rehyouka.scheduling.api;
 
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.tuple.Pair;
-
 import java.util.Collection;
 
-import io.github.rehyouka.scheduling.ex.ParamRetrievalException;
+import io.github.rehyouka.scheduling.commands.AbstractTaskCommand;
+import io.github.rehyouka.scheduling.ex.InvalidParamException;
+import io.github.rehyouka.scheduling.params.AbstractTaskParam;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 
 /**
  * @author william
  * @since 2026/12/29
  */
 public interface TaskRegistrar {
-    default void refresh() throws ParamRetrievalException {
-        Collection<Pair<? extends TaskCommand<?, ?>, ? extends TaskParam>> mappings = this.fetchMappings();
-        
+    void refresh(@Nonnull Collection<Registry> updatedRegistries) throws InvalidParamException;
+
+    void register(@Nonnull Collection<Registry> activeRegistries);
+
+    void unregister(@Nonnull Collection<Registry> inactiveRegistries);
+
+    record Registry(@Nullable AbstractTaskParam param, @Nullable AbstractTaskCommand<?, ?> command) {
     }
-
-    @Nonnull
-    Collection<Pair<? extends TaskCommand<?,?>, ? extends TaskParam>> fetchMappings() throws ParamRetrievalException;
-
-    void register(@Nonnull Collection<Pair<? extends TaskCommand<?,?>, ? extends TaskParam>> mappings);
 }

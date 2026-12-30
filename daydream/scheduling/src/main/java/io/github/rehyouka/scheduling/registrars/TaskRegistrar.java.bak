@@ -1,0 +1,202 @@
+/*
+ * Copyright 2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package io.github.rehyouka.scheduling.registrars;
+
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.support.CronTrigger;
+import org.springframework.stereotype.Component;
+
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class TaskRegistrar implements ApplicationRunner {
+
+    private final TaskProperties properties;
+
+    private final TaskScheduler taskScheduler;
+
+    private final Map<String, ScheduledTask> taskBeans;
+
+    @Override
+    public void run(ApplicationArguments args) {
+
+        if (!properties.isEnabled()) {
+            log.info("Task scheduling is disabled");
+            return;
+        }
+
+        List<PreparedTask> preparedTasks = prepareTasks();
+
+        List<ScheduledFuture<?>> futures = new ArrayList<>();
+
+        try {
+            for (PreparedTask task : preparedTasks) {
+
+                ScheduledFuture<?> future = taskScheduler.schedule(
+                        () -> executeSafely(task),
+                        task.trigger()
+                );
+
+                if (future == null) {
+                    throw new IllegalStateException(
+                            "Failed to register task: " + task.id()
+                    );
+                }
+
+                futures.add(future);
+
+                log.info(
+                        "Scheduled task registered: id={}, bean={}, cron={}, zone={}",
+                        task.id(),
+                        task.bean(),
+                        task.cron(),
+                        task.zone()
+                );
+            }
+        } catch (RuntimeException e) {
+
+            // 注册过程中出现异常，取消已经注册的任务
+            futures.forEach(future -> future.cancel(false));
+
+            throw new IllegalStateException(
+                    "Failed to register scheduled tasks", e
+            );
+        }
+
+        log.info(
+                "Scheduled task registration completed, total={}",
+                futures.size()
+        );
+    }
+
+    /**
+     * 预先解析和校验全部任务，避免配置错误导致部分任务注册。
+     */
+    private List<PreparedTask> prepareTasks() {
+
+        List<PreparedTask> result = new ArrayList<>();
+
+        Set<String> ids = new HashSet<>();
+
+        for (TaskProperties.TaskConfig config : properties.getTasks()) {
+
+            if (!ids.add(config.getId())) {
+                throw new IllegalStateException(
+                        "Duplicate scheduled task id: " + config.getId()
+                );
+            }
+
+            if (!config.isEnabled()) {
+                log.info(
+                        "Scheduled task skipped: id={}",
+                        config.getId()
+                );
+                continue;
+            }
+
+            // 校验 Cron 表达式
+            CronExpression.parse(config.getCron());
+
+            // 校验时区
+            ZoneId zone = ZoneId.of(config.getZone());
+
+            // 获取 Spring Bean
+            ScheduledTask task = taskBeans.get(config.getBean());
+
+            if (task == null) {
+                throw new IllegalStateException(
+                        "Scheduled task bean not found or does not implement "
+                                + "ScheduledTask: " + config.getBean()
+                );
+            }
+
+            CronTrigger trigger = new CronTrigger(
+                    config.getCron(),
+                    TimeZone.getTimeZone(zone)
+            );
+
+            result.add(new PreparedTask(
+                    config.getId(),
+                    config.getBean(),
+                    config.getCron(),
+                    config.getZone(),
+                    task,
+                    trigger
+            ));
+        }
+
+        return result;
+    }
+
+    /**
+     * 统一处理任务执行异常。
+     */
+    private void executeSafely(PreparedTask task) {
+
+        long start = System.nanoTime();
+
+        try {
+            log.debug("Scheduled task started: id={}", task.id());
+
+            task.handler().execute();
+
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(
+                    System.nanoTime() - start
+            );
+
+            log.info(
+                    "Scheduled task completed: id={}, duration={}ms",
+                    task.id(),
+                    elapsed
+            );
+
+        } catch (Exception e) {
+
+            long elapsed = TimeUnit.NANOSECONDS.toMillis(
+                    System.nanoTime() - start
+            );
+
+            log.error(
+                    "Scheduled task failed: id={}, duration={}ms",
+                    task.id(),
+                    elapsed,
+                    e
+            );
+        }
+    }
+
+    private record PreparedTask(
+            String id,
+            String bean,
+            String cron,
+            String zone,
+            ScheduledTask handler,
+            CronTrigger trigger
+    ) {
+    }
+
+}

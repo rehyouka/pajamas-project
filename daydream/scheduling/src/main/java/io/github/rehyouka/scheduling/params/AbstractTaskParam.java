@@ -16,11 +16,15 @@
 
 package io.github.rehyouka.scheduling.params;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.scheduling.Trigger;
 
+import java.time.ZoneId;
 import java.util.Date;
 
 import io.github.rehyouka.scheduling.api.TaskParam;
+import io.github.rehyouka.scheduling.ex.InvalidParamException;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotBlank;
@@ -32,13 +36,39 @@ import lombok.Data;
  */
 @Data
 public abstract class AbstractTaskParam implements TaskParam {
-    @NotBlank
-    private String name;
     private boolean enabled = true;
+    @NotBlank
+    private String taskId;
+    @NotBlank
+    private String beanName;
     /**
-     * If null, the task becomes effective immediately.
+     * If null, the scheduling becomes effective immediately.
      */
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Nullable
     private Date effectiveDate;
+    /**
+     * If null, the scheduling will not stop.
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Nullable
+    private Date expirationDate;
+    /**
+     * If null, it will be ZoneId.systemDefault();
+     */
+    @Nullable
+    private String zone;
+
+    @Override
+    public String toString() {
+        return "AbstractTaskParam{taskId='" + taskId + '\'' + ", beanName='" + beanName + '\'' + '}';
+    }
+
+    @Nonnull
+    public ZoneId determineZoneId() {
+        return StringUtils.isNotBlank(this.zone) ? ZoneId.of(this.zone) : ZoneId.systemDefault();
+    }
+
+    @Nonnull
+    public abstract Trigger toTrigger() throws InvalidParamException;
 }

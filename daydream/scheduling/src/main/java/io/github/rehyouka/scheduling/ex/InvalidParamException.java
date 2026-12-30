@@ -14,11 +14,19 @@
  * limitations under the License.
  */
 
-package io.github.rehyouka.scheduling.registrars;
+package io.github.rehyouka.scheduling.ex;
+
+import org.springframework.http.HttpStatus;
+
+import io.github.rehyouka.pillow.ex.AbstractHttpCheckException;
+import jakarta.annotation.Nonnull;
 
 /**
  * @author william
  * @since 2026/12/29
  */
-public class EmbeddedTaskRegistrar {
+public class InvalidParamException extends AbstractHttpCheckException {
+    public InvalidParamException(@Nonnull String message) {
+        super(HttpStatus.BAD_REQUEST, message);
+    }
 }
