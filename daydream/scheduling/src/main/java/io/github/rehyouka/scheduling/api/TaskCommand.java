@@ -16,7 +16,6 @@
 
 package io.github.rehyouka.scheduling.api;
 
-import io.github.rehyouka.scheduling.ex.ParamRetrievalException;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 
@@ -25,15 +24,10 @@ import jakarta.annotation.Nullable;
  * @since 2026/12/29
  */
 public interface TaskCommand<P extends TaskParam, R extends TaskResult> {
-    /**
-     * @author william
-     * @since 2026/12/29
-     */
-    default void execute() {
-        P param = null;
+
+    default void execute(P param) {
         R result = null;
         try {
-            param = this.retrieve();
             result = this.doExecute(param);
             this.onSuccess(param, result);
         } catch (Exception ex) {
@@ -50,15 +44,7 @@ public interface TaskCommand<P extends TaskParam, R extends TaskResult> {
      * @since 2026/12/29
      */
     @Nullable
-    R doExecute(@Nullable P param) throws Exception;
-
-    /**
-     * @return P
-     * @author william
-     * @since 2026/12/29
-     */
-    @Nullable
-    P retrieve() throws ParamRetrievalException;
+    R doExecute(@Nonnull P param) throws Exception;
 
     /**
      * @param param  param
@@ -66,7 +52,7 @@ public interface TaskCommand<P extends TaskParam, R extends TaskResult> {
      * @author william
      * @since 2026/12/29
      */
-    void onSuccess(@Nullable P param, @Nullable R result);
+    void onSuccess(@Nonnull P param, @Nullable R result);
 
     /**
      * @param param  param
@@ -75,12 +61,12 @@ public interface TaskCommand<P extends TaskParam, R extends TaskResult> {
      * @author william
      * @since 2026/12/29
      */
-    void onFailure(@Nullable P param, @Nullable R result, @Nonnull Throwable cause);
+    void onFailure(@Nonnull P param, @Nullable R result, @Nonnull Throwable cause);
 
     /**
      * @param result result
      * @author william
      * @since 2026/12/29
      */
-    void onComplete(@Nullable P param, @Nullable R result);
+    void onComplete(@Nonnull P param, @Nullable R result);
 }

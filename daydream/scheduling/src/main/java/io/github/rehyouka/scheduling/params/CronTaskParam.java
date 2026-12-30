@@ -16,6 +16,12 @@
 
 package io.github.rehyouka.scheduling.params;
 
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.scheduling.Trigger;
+import org.springframework.scheduling.support.CronTrigger;
+
+import io.github.rehyouka.scheduling.ex.InvalidParamException;
+import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -26,7 +32,16 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-public abstract class AbstractCronTaskParam extends AbstractTaskParam {
+public class CronTaskParam extends AbstractTaskParam {
     @NotBlank
     private String cron;
+
+    @Nonnull
+    @Override
+    public Trigger toTrigger() throws InvalidParamException {
+        if (StringUtils.isBlank(this.cron)) {
+            throw new InvalidParamException("cron is required.");
+        }
+        return new CronTrigger(this.cron, this.determineZoneId());
+    }
 }
