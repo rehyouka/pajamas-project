@@ -26,6 +26,7 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 
 import java.util.Map;
 
+import io.github.rehyouka.ctx.api.ConditionalOnAllProperties;
 import io.github.rehyouka.ctx.ex.AllPropertiesConditionException;
 
 public class AllPropertiesCondition implements Condition {

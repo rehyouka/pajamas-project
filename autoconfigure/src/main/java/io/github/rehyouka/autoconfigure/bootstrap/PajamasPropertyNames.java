@@ -22,7 +22,7 @@ package io.github.rehyouka.autoconfigure.bootstrap;
  */
 
 public interface PajamasPropertyNames {
-    String BOOT_CLASS_NAME = "io.github.rehyouka.bootClassName";
-    String BASE_PACKAGE_APP = "io.github.rehyouka.basePackage";
+    String BOOT_CLASS_NAME = "io.github.rehyouka.boot-class-name";
+    String BASE_PACKAGE_APP = "io.github.rehyouka.base-package";
     String APP_NAME = "spring.application.name";
 }

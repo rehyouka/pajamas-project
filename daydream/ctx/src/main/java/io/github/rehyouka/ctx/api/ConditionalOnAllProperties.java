@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package io.github.rehyouka.ctx.property;
+package io.github.rehyouka.ctx.api;
 
 import org.springframework.context.annotation.Conditional;
 
@@ -23,6 +23,8 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+
+import io.github.rehyouka.ctx.property.AllPropertiesCondition;
 
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
