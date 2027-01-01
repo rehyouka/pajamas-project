@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 the original author or authors.
+ * Copyright 2027 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,9 @@ package io.github.rehyouka.autoconfigure.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import lombok.Data;
 
 /**
@@ -29,4 +32,18 @@ import lombok.Data;
 public class PajamasCtxProperties {
     private boolean enabled = true;
     private boolean enableSelfProxyInjector = true;
+    private PropertyMonitoring propertyMonitoring = new PropertyMonitoring();
+
+    @Data
+    public static class PropertyMonitoring {
+        private boolean enabled = false;
+        private List<Property> properties = new ArrayList<>();
+
+        @Data
+        public static class Property {
+            private String propertyPath;
+            private List<String> beanNames;
+            private Boolean skipInitialLoading = true;
+        }
+    }
 }
