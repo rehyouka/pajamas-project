@@ -18,7 +18,6 @@ package io.github.rehyouka.ctx.property;
 
 import io.github.rehyouka.ctx.api.PropertyChangedEvent;
 import io.github.rehyouka.ctx.api.PropertyChangedListener;
-import io.github.rehyouka.ctx.ex.PropertyChangeListenerInvocationException;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
@@ -35,20 +34,22 @@ public abstract class AbstractPropertyChangedListener<P> implements PropertyChan
     public void onChanged(@Nonnull PropertyChangedEvent event) {
         log.trace("onChanged() is invoking, event is " + event);
         P previousProperty = this.fetchPreviousProperty();
+        log.trace("previousProperty is " + previousProperty);
         P currentProperty = this.fetchCurrentProperty();
+        log.trace("currentProperty is " + currentProperty);
         try {
             this.onChanged(previousProperty, currentProperty);
             log.trace("onChanged() invoked, event is " + event);
-        } catch (PropertyChangeListenerInvocationException pclie) {
-            this.onFailure(event, pclie);
+            this.backupProperty(currentProperty);
+        } catch (Exception ex) {
+            this.onFailure(event, ex);
         }
     }
 
-    protected abstract void onChanged(@Nullable P previousProperty, @Nullable P currentProperty) throws PropertyChangeListenerInvocationException;
+    protected abstract void onChanged(@Nullable P previousProperty, @Nullable P currentProperty) throws Exception;
 
-    protected void onFailure(@Nonnull PropertyChangedEvent event,
-                             @Nonnull PropertyChangeListenerInvocationException pclie) {
-        log.error("Failed to perform onChanged(), event is " + event, pclie);
+    protected void onFailure(@Nonnull PropertyChangedEvent event, @Nonnull Exception ex) {
+        log.error("Failed to perform onChanged(), event is " + event, ex);
     }
 
     @Nullable
@@ -56,4 +57,6 @@ public abstract class AbstractPropertyChangedListener<P> implements PropertyChan
 
     @Nullable
     protected abstract P fetchCurrentProperty();
+
+    protected abstract void backupProperty(@Nullable P currentProperty) throws Exception;
 }
