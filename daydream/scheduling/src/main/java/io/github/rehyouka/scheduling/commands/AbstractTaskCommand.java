@@ -38,8 +38,13 @@ public abstract class AbstractTaskCommand<P extends AbstractTaskParam, R extends
             log.trace(param + " Execution skipped: disabled.");
             return null;
         }
-        if (param.getEffectiveDate() != null && new Date().before(param.getEffectiveDate())) {
+        Date now = new Date();
+        if (param.getEffectiveDate() != null && now.before(param.getEffectiveDate())) {
             log.trace(param + " Execution skipped: effective date not reached.");
+            return null;
+        }
+        if (param.getExpirationDate() != null && now.after(param.getExpirationDate())) {
+            log.trace(param + " Execution skipped: task had been expired.");
             return null;
         }
         log.trace(param + " start executing.");

@@ -16,18 +16,29 @@
 
 package io.github.rehyouka.autoconfigure.configurations;
 
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.MapUtils;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
 import io.github.rehyouka.autoconfigure.properties.PajamasSchedulingProperties;
 import io.github.rehyouka.scheduling.api.TaskCommand;
 import io.github.rehyouka.scheduling.api.TaskRegistrar;
+import io.github.rehyouka.scheduling.params.CronTaskParam;
 import io.github.rehyouka.scheduling.registrars.SpringTaskRegistrar;
 import lombok.RequiredArgsConstructor;
 
@@ -68,5 +79,18 @@ public class PajamasSchedulingAutoConfiguration {
         return new SpringTaskRegistrar(taskScheduler, properties.isInterruptOnUnregister());
     }
 
-
+    @ConditionalOnBean(TaskRegistrar.class)
+    @Bean
+    public ApplicationRunner pajamasTaskRegistrarRunner(TaskRegistrar registrar, Map<String, TaskCommand<?, ?>> commandBeans) {
+        List<CronTaskParam> params = this.properties.getTaskParams();
+        List<TaskRegistrar.Registration> registrations = new ArrayList<>();
+        if (CollectionUtils.isNotEmpty(params) && MapUtils.isNotEmpty(commandBeans)) {
+            params
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .map(param -> new TaskRegistrar.Registration(param, commandBeans.get(param.getBeanName())))
+                    .forEach(registrations::add);
+        }
+        return args -> registrar.register(registrations);
+    }
 }
