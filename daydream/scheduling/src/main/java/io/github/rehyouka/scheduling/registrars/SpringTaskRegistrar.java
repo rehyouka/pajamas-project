@@ -52,12 +52,12 @@ public class SpringTaskRegistrar extends AbstractTaskRegistrar {
     }
 
     @Override
-    public void register(@Nonnull Collection<Registry> activeRegistries) throws RegisterFailureException {
+    public void register(@Nonnull Collection<Registration> activeRegistries) throws RegisterFailureException {
         try {
-            for (Registry registry : activeRegistries) {
-                AbstractTaskParam param = (AbstractTaskParam) Objects.requireNonNull(registry.param());
+            for (Registration registration : activeRegistries) {
+                AbstractTaskParam param = (AbstractTaskParam) Objects.requireNonNull(registration.param());
                 @SuppressWarnings("unchecked") AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult> command =
-                        (AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult>) Objects.requireNonNull(registry.command());
+                        (AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult>) Objects.requireNonNull(registration.command());
 
                 Trigger trigger = param.toTrigger();
                 ScheduledFuture<?> future =
@@ -74,17 +74,17 @@ public class SpringTaskRegistrar extends AbstractTaskRegistrar {
     }
 
     @Override
-    public void unregister(@Nonnull Collection<Registry> inactiveRegistries) throws UnregisterFailureException {
+    public void unregister(@Nonnull Collection<Registration> inactiveRegistries) throws UnregisterFailureException {
         if (CollectionUtils.isEmpty(this.registeredTasks)) {
             throw new UnregisterFailureException("registeredTasks is empty.");
         }
         if (this.registeredTasks.size() < inactiveRegistries.size()) {
             throw new UnregisterFailureException("registeredTasks.size less than inactiveRegistries.size");
         }
-        for (Registry registry : inactiveRegistries) {
-            AbstractTaskParam param = (AbstractTaskParam) Objects.requireNonNull(registry.param());
+        for (Registration registration : inactiveRegistries) {
+            AbstractTaskParam param = (AbstractTaskParam) Objects.requireNonNull(registration.param());
             @SuppressWarnings("unchecked") AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult> command =
-                    (AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult>) Objects.requireNonNull(registry.command());
+                    (AbstractTaskCommand<AbstractTaskParam, AbstractTaskResult>) Objects.requireNonNull(registration.command());
 
             String taskId = param.getTaskId();
             RegisteredTask task = this.registeredTasks.stream().filter(aTask -> StringUtils.equals(aTask.taskId(),
@@ -108,7 +108,7 @@ public class SpringTaskRegistrar extends AbstractTaskRegistrar {
     }
 
     @Override
-    protected boolean fallbackRegister(@Nonnull Collection<Registry> activeRegistries,
+    protected boolean fallbackRegister(@Nonnull Collection<Registration> activeRegistries,
                                        @Nonnull RegisterFailureException rfe) {
         this.unregisterAll();
         return false;
