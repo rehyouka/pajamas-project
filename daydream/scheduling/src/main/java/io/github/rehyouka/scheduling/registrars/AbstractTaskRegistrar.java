@@ -39,14 +39,14 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public abstract class AbstractTaskRegistrar implements TaskRegistrar {
-    private Collection<Registry> registries;
+    private Collection<Registration> registries;
 
     @Override
-    public void refresh(@Nullable Collection<Registry> registries) throws RegistrarRefreshException {
+    public void refresh(@Nullable Collection<Registration> registries) throws RegistrarRefreshException {
         log.debug("AbstractTaskRegistrar.refresh() beginning.");
 
-        Collection<Registry> previousRegistries = null;
-        Collection<Registry> updatedRegistries = null;
+        Collection<Registration> previousRegistries = null;
+        Collection<Registration> updatedRegistries = null;
         try {
             previousRegistries = this.assertRegistries(this.registries);
             updatedRegistries = this.assertRegistries(registries);
@@ -58,7 +58,7 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
         Diff diff = this.computeDiff(previousRegistries, updatedRegistries);
         log.trace("diff is " + diff);
 
-        Collection<Registry> inactiveRegistries = diff.inactiveRegistries();
+        Collection<Registration> inactiveRegistries = diff.inactiveRegistries();
         if (CollectionUtils.isNotEmpty(inactiveRegistries)) {
             log.trace("start to unregister");
             try {
@@ -70,7 +70,7 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
             }
         }
 
-        Collection<Registry> activeRegistries = diff.activeRegistries();
+        Collection<Registration> activeRegistries = diff.activeRegistries();
         if (CollectionUtils.isNotEmpty(activeRegistries)) {
             log.trace("start to register");
             try {
@@ -87,50 +87,50 @@ public abstract class AbstractTaskRegistrar implements TaskRegistrar {
     }
 
     @Nonnull
-    private Diff computeDiff(@Nonnull Collection<Registry> previousRegistries,
-                             @Nonnull Collection<Registry> updatedRegistries) {
-        Collection<Registry> inactiveRegistries = CollectionOperators.difference(previousRegistries,
-                updatedRegistries, Registry.EXTRACTOR_KEY);
-        Collection<Registry> activeRegistries = CollectionOperators.difference(updatedRegistries, previousRegistries,
-                Registry.EXTRACTOR_KEY);
+    private Diff computeDiff(@Nonnull Collection<Registration> previousRegistries,
+                             @Nonnull Collection<Registration> updatedRegistries) {
+        Collection<Registration> inactiveRegistries = CollectionOperators.difference(previousRegistries,
+                updatedRegistries, Registration.EXTRACTOR_KEY);
+        Collection<Registration> activeRegistries = CollectionOperators.difference(updatedRegistries, previousRegistries,
+                Registration.EXTRACTOR_KEY);
         return new Diff(activeRegistries, inactiveRegistries);
     }
 
-    protected record Diff(@Nonnull Collection<Registry> activeRegistries,
-                          @Nonnull Collection<Registry> inactiveRegistries) {
+    protected record Diff(@Nonnull Collection<Registration> activeRegistries,
+                          @Nonnull Collection<Registration> inactiveRegistries) {
     }
 
-    private Collection<Registry> assertRegistries(@Nullable Collection<Registry> registries) throws InvalidParamException {
+    private Collection<Registration> assertRegistries(@Nullable Collection<Registration> registries) throws InvalidParamException {
         if (CollectionUtils.isEmpty(registries)) {
             return Collections.emptyList();
         }
-        for (Registry registry : registries) {
-            if (registry == null) {
-                throw new InvalidParamException("registry is required.");
+        for (Registration registration : registries) {
+            if (registration == null) {
+                throw new InvalidParamException("registration is required.");
             }
-            if (registry.param() == null) {
-                throw new InvalidParamException("registry.param is required.");
+            if (registration.param() == null) {
+                throw new InvalidParamException("registration.param is required.");
             }
-            if (registry.command() == null) {
-                throw new InvalidParamException("registry.command is required.");
+            if (registration.command() == null) {
+                throw new InvalidParamException("registration.command is required.");
             }
-            AbstractTaskParam param = (AbstractTaskParam) registry.param();
+            AbstractTaskParam param = (AbstractTaskParam) registration.param();
             if (StringUtils.isBlank(param.getTaskId())) {
-                throw new InvalidParamException("registry.param.id is required.");
+                throw new InvalidParamException("registration.param.id is required.");
             }
             if (StringUtils.isBlank(param.getBeanName())) {
-                throw new InvalidParamException("registry.param.beanName is required.");
+                throw new InvalidParamException("registration.param.beanName is required.");
             }
         }
         return registries;
     }
 
-    protected boolean fallbackUnregister(@Nonnull Collection<Registry> inactiveRegistries,
+    protected boolean fallbackUnregister(@Nonnull Collection<Registration> inactiveRegistries,
                                          @Nonnull UnregisterFailureException ufe) {
         return false;
     }
 
-    protected boolean fallbackRegister(@Nonnull Collection<Registry> activeRegistries,
+    protected boolean fallbackRegister(@Nonnull Collection<Registration> activeRegistries,
                                        @Nonnull RegisterFailureException rfe) {
         return false;
     }

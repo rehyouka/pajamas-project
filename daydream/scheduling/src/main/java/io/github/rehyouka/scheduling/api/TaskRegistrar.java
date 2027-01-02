@@ -31,15 +31,15 @@ import jakarta.annotation.Nullable;
  * @since 2026/12/29
  */
 public interface TaskRegistrar {
-    void refresh(@Nonnull Collection<Registry> updatedRegistries) throws RegistrarRefreshException;
+    void refresh(@Nonnull Collection<Registration> updatedRegistries) throws RegistrarRefreshException;
 
-    void register(@Nonnull Collection<Registry> activeRegistries) throws RegisterFailureException;
+    void register(@Nonnull Collection<Registration> activeRegistries) throws RegisterFailureException;
 
-    void unregister(@Nonnull Collection<Registry> inactiveRegistries) throws UnregisterFailureException;
+    void unregister(@Nonnull Collection<Registration> inactiveRegistries) throws UnregisterFailureException;
 
-    record Registry(@Nullable TaskParam param,
-                    @Nullable TaskCommand<? extends TaskParam, ? extends TaskResult> command) {
-        public static Function<Registry, String> EXTRACTOR_KEY =
-                registry -> Objects.requireNonNull(registry.param()).getTaskId();
+    record Registration(@Nullable TaskParam param,
+                        @Nullable TaskCommand<? extends TaskParam, ? extends TaskResult> command) {
+        public static Function<Registration, String> EXTRACTOR_KEY =
+                registration -> Objects.requireNonNull(registration.param()).getTaskId();
     }
 }
